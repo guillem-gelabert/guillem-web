@@ -13,6 +13,13 @@ export type NoteEntry = {
 /** Grid order: posts, then TILs, then reviews. */
 export const NOTES: readonly NoteEntry[] = [
   {
+    title: "How are you doing?",
+    subtitle: "A reading of your present state on three basic dimensions of feeling.",
+    href: "/writing/pad-emotional-state-model",
+    tag: null,
+    shot: null,
+  },
+  {
     title: "What Are Embeddings",
     subtitle: "Finding similar colours, footballers and songs by giving them coordinates.",
     href: "/writing/what-are-embeddings",

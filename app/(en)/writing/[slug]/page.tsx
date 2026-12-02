@@ -81,6 +81,15 @@ export default async function WritingPost({
   if (!entry) notFound();
 
   const { default: Post } = await loadPostModule(slug);
+
+  if (entry.frontmatter.theme === "figure-only") {
+    return (
+      <main className="mx-auto w-full max-w-page px-lg py-3xl" aria-label={entry.frontmatter.title}>
+        <Post />
+      </main>
+    );
+  }
+
   const twins = await translationsOf(entry);
 
   if (entry.frontmatter.theme === "pink-paper") {

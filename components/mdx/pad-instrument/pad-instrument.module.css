@@ -1,0 +1,484 @@
+main:has(> .instrument) {
+  display: flex;
+  min-height: 100svh;
+  padding-block: 1.125rem 1.25rem;
+}
+
+.instrument {
+  --instrument-paper: #f0ede4;
+  --instrument-ink: #1c1a16;
+  --rule: #bdb5a5;
+  --dim: #645e53;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  color: var(--instrument-ink);
+  font: 1rem/1.45 var(--font-routed-gothic), Arial, sans-serif;
+}
+
+.instrument::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--instrument-paper);
+  content: "";
+}
+
+.kicker,
+.primary,
+.secondary {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.instrument h1,
+.instrument h2 {
+  font-family: var(--font-belleza), Arial, sans-serif;
+}
+
+.instrument h1 {
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+}
+
+.instrument h1:focus {
+  outline: none;
+}
+
+.intro {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-content: center;
+  align-items: end;
+  column-gap: clamp(1.25rem, 4vw, 3.5rem);
+  padding-block: clamp(1.5rem, 5svh, 3rem);
+}
+
+.hero {
+  grid-area: 1 / 2;
+  text-align: right;
+}
+
+.hero h1 {
+  font-size: clamp(3.7rem, min(9vw, 16svh), 6.3rem);
+}
+
+.subtitle {
+  margin: 0.85rem 0 0;
+  font-size: clamp(1rem, 2.15vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.hero .subtitle {
+  max-width: 28rem;
+  margin-inline-start: auto;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+}
+
+.introActions {
+  grid-area: 1 / 1;
+  max-width: 18rem;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 0;
+}
+
+.resultActions {
+  justify-content: flex-end;
+}
+
+.actions p {
+  max-width: 33rem;
+  margin: 0;
+}
+
+.primary,
+.secondary {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.5rem 1.3rem;
+  border: 1px solid var(--instrument-ink);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--instrument-ink);
+  color: var(--instrument-paper);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--instrument-ink);
+}
+
+.primary:disabled {
+  border-style: dashed;
+  border-color: var(--dim);
+  background: transparent;
+  color: var(--dim);
+  cursor: default;
+}
+
+.questionnaire,
+.resultHeading {
+  margin-top: clamp(2.4rem, 5vw, 3.3rem);
+}
+
+.kicker {
+  margin: 0 0 0.7rem;
+}
+
+.questionnaire h1 {
+  font-size: clamp(2rem, 5.2vw, 2.9rem);
+}
+
+.instructions {
+  max-width: 34rem;
+  margin: 0.65rem 0 1.6rem;
+}
+
+.ruler,
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(9, minmax(0, 2.6rem)) minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+}
+
+.ruler {
+  padding-bottom: 0.25rem;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+.question {
+  min-height: 3.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.leftWord {
+  padding-right: 0.75rem;
+  text-align: right;
+}
+
+.rightWord {
+  padding-left: 0.75rem;
+  text-align: left;
+}
+
+.radio {
+  display: grid;
+  align-self: stretch;
+  min-height: 44px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.radio input {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1px solid var(--instrument-ink);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.radio input:checked {
+  border-color: var(--instrument-ink);
+  background: var(--instrument-ink);
+}
+
+.radio:has(input:focus-visible) {
+  outline: 2px solid var(--instrument-ink);
+  outline-offset: -3px;
+}
+
+.radio input:focus-visible {
+  outline: none;
+}
+
+.questionActions {
+  margin-top: 1.7rem;
+}
+
+.questionActions span {
+  color: var(--dim);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.resultHeading h1 {
+  font-size: clamp(3.25rem, 8vw, 5rem);
+}
+
+.resultGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin: 1.65rem 0;
+}
+
+.plot {
+  min-width: 0;
+  margin: 0;
+}
+
+.plot canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plotLayers {
+  position: relative;
+}
+
+.plotShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.plotLayers canvas:last-child {
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+.plotLayers canvas:last-child:active {
+  cursor: grabbing;
+}
+
+.plot figcaption {
+  margin-top: 0.3rem;
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.reading {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.readingHeader,
+.scaleEnds {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.readingHeader h2 {
+  margin: 0;
+}
+
+.scale {
+  position: relative;
+  height: 1px;
+  margin: 0.95rem 0.6rem 0.8rem;
+  background: var(--instrument-ink);
+}
+
+.scale::before,
+.scale::after,
+.scaleMidpoint {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 1px;
+  height: 9px;
+  background: var(--instrument-ink);
+  content: "";
+}
+
+.scale::after { left: 100%; }
+.scaleMidpoint { left: 50%; }
+
+.scale input {
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  left: -0.5rem;
+  width: calc(100% + 1rem);
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+
+.scale input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--instrument-ink);
+  border-radius: 50%;
+  background: var(--instrument-ink);
+}
+
+.scale input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--instrument-ink);
+  border-radius: 50%;
+  background: var(--instrument-ink);
+}
+
+.scaleEnds {
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+
+.reading p {
+  margin: 0.25rem 0 0;
+}
+
+.source {
+  margin-top: auto;
+  padding-top: clamp(2rem, 6vw, 3.75rem);
+  color: var(--dim);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+@media (max-width: 42rem) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    align-items: center;
+    row-gap: 1.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .hero {
+    grid-area: 1 / 1;
+    text-align: left;
+  }
+
+  .hero .subtitle {
+    margin-inline-start: 0;
+  }
+
+  .introActions {
+    grid-area: 2 / 1;
+    max-width: none;
+    flex-direction: row;
+    align-items: end;
+  }
+
+  .intro + .source {
+    padding-top: 1.125rem;
+  }
+
+  .resultHeading {
+    margin-top: 0;
+  }
+
+  .resultHeading h1 {
+    font-size: clamp(2rem, 8vw, 3.25rem);
+  }
+
+  .resultHeading .subtitle {
+    margin-top: 0.35rem;
+  }
+
+  .resultGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    margin: 0.45rem 0;
+  }
+
+  .plotLayers {
+    width: min(100%, calc(max(8rem, 100svh - 27rem) * 460 / 377));
+    margin-inline: auto;
+  }
+
+  .plot figcaption {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  .plotExplanation {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding-block: 0.28rem;
+    font-size: 0.875rem;
+  }
+
+  .reading .scale,
+  .reading .scaleEnds {
+    grid-column: 1 / -1;
+  }
+
+  .reading .scale {
+    margin-block: 0.55rem 0.45rem;
+  }
+
+  .reading p {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+
+  .resultActions {
+    padding-top: 0.2rem;
+  }
+
+  .resultActions + .source {
+    padding-top: 0.5rem;
+  }
+
+  .ruler,
+  .question {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+
+  .ruler span:first-child,
+  .ruler span:last-child { display: none; }
+
+  .leftWord,
+  .rightWord {
+    grid-row: 1;
+    padding: 0.25rem 0.2rem 0;
+    font-size: 0.875rem;
+  }
+
+  .leftWord { grid-column: 1 / 5; text-align: left; }
+  .rightWord { grid-column: 6 / -1; text-align: right; }
+  .radio { grid-row: 2; }
+}
+
+@media (max-width: 30rem) {
+  .actions { gap: 0.55rem; }
+  .actions p { font-size: 0.875rem; }
+  .primary, .secondary { padding-inline: 0.75rem; }
+}
