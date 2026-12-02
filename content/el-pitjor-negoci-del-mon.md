@@ -12,7 +12,6 @@ hideStandfirst: true
 leadImage: "/work/hempton-dream.webp"
 leadImageAlt: "El retrat de John Hempton passat per DeepDream fins que només en queda el contorn del cap, ple de cares de gos i ulls."
 leadCaption: "John Hempton, passat per DeepDream."
-pullQuote: "El pitjor perfil d’inversió que ha vist mai"
 aside: "worst-business"
 ---
 

@@ -32,8 +32,7 @@ export type PostFrontmatter = {
   leadImage?: string;
   leadImageAlt?: string;
   leadCaption?: string;
-  /** Theme pink-paper's pull quote: a phrase from the post's own text. */
-  pullQuote?: string;
+  leadCaptionUrl?: string;
   /** Theme pink-paper's boxed aside, by key in lib/asides.ts. */
   aside?: string;
   /** Keep the standfirst out of the page. It still feeds the meta
@@ -123,10 +122,16 @@ export function assertFrontmatter(fm: unknown, file: string): asserts fm is Post
         problems.push("theme gameboy needs shades");
       }
     }
-    for (const key of ["kicker", "leadImageAlt", "leadCaption", "pullQuote"] as const) {
+    for (const key of ["kicker", "leadImageAlt", "leadCaption"] as const) {
       if (f[key] !== undefined && (typeof f[key] !== "string" || !f[key])) {
         problems.push(`${key} must be a non-empty string`);
       }
+    }
+    if (
+      f.leadCaptionUrl !== undefined &&
+      (typeof f.leadCaptionUrl !== "string" || !/^https:\/\/[^\s]+$/.test(f.leadCaptionUrl) || !URL.canParse(f.leadCaptionUrl))
+    ) {
+      problems.push("leadCaptionUrl must be an absolute HTTPS URL");
     }
     // Shape only: lib/asides.ts is not imported here, because the unit tests
     // load this module straight into Node, which resolves no extensionless

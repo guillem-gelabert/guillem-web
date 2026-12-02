@@ -12,7 +12,6 @@ hideStandfirst: true
 leadImage: "/work/hempton-dream.webp"
 leadImageAlt: "John Hemptons Porträt, durch DeepDream geschickt, bis nur noch der Umriss seines Kopfes bleibt, gefüllt mit Hundegesichtern und Augen."
 leadCaption: "John Hempton, durch DeepDream."
-pullQuote: "Das schlechteste Investmentprofil, das er je gesehen hat"
 aside: "worst-business"
 ---
 

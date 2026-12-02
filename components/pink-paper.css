@@ -89,9 +89,6 @@ body:has(.pp) {
 }
 
 .pp-lede {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--pp-rule);
@@ -102,6 +99,7 @@ body:has(.pp) {
    an indent on every paragraph after the first. */
 .pp .prose-site {
   max-width: none;
+  min-height: 90vh;
   font-family: var(--pp-serif);
   font-size: 17px;
   line-height: 1.5;
@@ -116,6 +114,7 @@ body:has(.pp) {
   text-indent: 1.2em;
 }
 .pp .prose-site > p:first-child,
+.pp .prose-site > .pp-figure + p,
 .pp .prose-site > :first-child p:first-child {
   text-indent: 0;
 }
@@ -138,45 +137,67 @@ body:has(.pp) {
 .pp .prose-site a:hover {
   text-decoration-color: var(--pp-link);
 }
-
-/* ---------- Lead photo and pull quote ---------- */
-.pp-figure {
-  margin: 0;
+.pp .prose-site ul {
+  margin-block: 10px;
+  line-height: 1.25;
 }
-.pp-figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--pp-rule);
+.pp .prose-site ul > li {
+  margin-block: 0;
 }
-.pp-figure figcaption {
-  margin-top: 6px;
-  font: 400 13px/1.4 var(--pp-serif);
-  color: var(--pp-muted);
+.pp .prose-site ul > li + li {
+  margin-top: 4px;
 }
-.pp-pull {
-  margin: 20px 0 0;
-  padding: 4px 0 0 18px;
-  border-left: 1px solid var(--pp-rule);
-}
-.pp-pull p {
-  margin: 0;
-  font: italic 400 28px/1.2 var(--pp-display);
+.pp .prose-site ul > li::marker {
+  content: "◆ ";
+  font-size: 19px;
   color: var(--pp-headline);
 }
 
-/* ---------- The boxed aside: the sidebar ---------- */
-.pp-box {
+/* ---------- Lead photo ---------- */
+.pp .prose-site .pp-figure {
+  margin: 0 0 12px;
+  break-inside: avoid-column;
+  break-after: avoid-column;
+}
+.pp .prose-site .pp-figure img {
+  border: 1px solid var(--pp-rule);
+}
+.pp .prose-site .pp-figure figcaption {
+  margin-top: 6px;
+  font: 400 13px/1.4 var(--pp-serif);
+  color: var(--pp-muted);
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* ---------- Sidebar ---------- */
+.pp-sidebar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-self: start;
+}
+.pp-box {
   padding: 20px 22px 24px;
   background: #f2dfce;
   border-top: 4px solid var(--pp-headline);
   font: 400 16px/1.45 var(--pp-serif);
 }
-.pp-box ol {
+.pp-box-heading,
+.pp .prose-site .pp-mechanism h2 {
+  margin: 0 0 8px;
+  font: 700 22px/1.2 var(--pp-display);
+  color: var(--pp-headline);
+}
+.pp-mechanism {
+  margin-top: 25.5px;
+}
+.pp .prose-site .pp-mechanism h2 {
+  break-after: avoid-column;
+}
+.pp-box ol,
+.pp .prose-site .pp-mechanism ol {
   margin: 0;
   padding-left: 1.6em;
   /* Tailwind's preflight strips list markers; the numbers are the point. */
@@ -185,27 +206,46 @@ body:has(.pp) {
 .pp-box li {
   padding: 4px 0;
 }
-.pp-box li::marker {
+.pp-box li,
+.pp-terms dd {
+  text-align: justify;
+  hyphens: auto;
+}
+.pp-box li::marker,
+.pp-mechanism li::marker {
   font-weight: 700;
   color: var(--pp-red);
 }
+.pp .prose-site .pp-mechanism li {
+  margin: 0;
+}
 
-/* The formula: three terms with the signs between them, as the user's
-   table set it, wrapping onto lines on a phone. */
+/* Scale to the panel width, with room for each translation's terms. */
 .pp-formula {
+  --pp-formula-size: 3cqi;
+
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 0.3em;
+  white-space: nowrap;
   margin: 0 0 16px;
   padding: 12px 0;
   border-top: 1px solid var(--pp-rule);
   border-bottom: 1px solid var(--pp-rule);
-  font: 600 17px/1.2 var(--pp-display);
+  font: 600 min(1.0625rem, var(--pp-formula-size))/1.2 var(--pp-display);
   color: var(--pp-headline);
 }
+.pp-formula:lang(de) {
+  --pp-formula-size: 1.85cqi;
+}
+.pp-formula:lang(ca) {
+  --pp-formula-size: 3.55cqi;
+}
+.pp-formula:last-child {
+  margin-bottom: 0;
+}
 .pp-formula-sign {
-  font-size: 22px;
+  font-size: 1.15em;
   color: var(--pp-red);
 }
 .pp-terms {
@@ -225,28 +265,33 @@ body:has(.pp) {
   color: var(--pp-red);
 }
 .pp-box-costs {
-  padding-top: 20px;
-  border-top: 1px solid var(--pp-rule);
+  container-type: inline-size;
+}
+.pp-box-glossary {
+  grid-column: 1 / -1;
+}
+.pp-box-glossary dt {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
 }
 
-/* ---------- Desktop: the front page ---------- */
-@media (min-width: 1024px) {
-  /* The text takes the larger share, so each of its two columns stays
-     around 45 characters and the pair stays short. */
-  .pp-lede {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  }
-  .pp-body .prose-site {
+@media (min-width: 640px) {
+  .pp-lede .prose-site {
     column-count: 2;
     column-gap: 24px;
     column-rule: 1px solid var(--pp-rule-light);
     text-align: justify;
   }
-  .pp-aside {
-    padding-left: 24px;
-    border-left: 1px solid var(--pp-rule);
-  }
-  .pp-sheet:has(.pp-box) {
+}
+
+@media (min-width: 1024px) {
+  .pp-sheet:has(.pp-sidebar) {
     grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pp-lede .prose-site {
+    column-count: 3;
   }
 }

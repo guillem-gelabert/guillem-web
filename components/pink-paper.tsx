@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 import { sourceSerif4 } from "@/app/fonts/source-serif-4";
+import { PinkPaperLede } from "@/components/pink-paper-lede";
 import { Prose } from "@/components/prose";
 import type { CostAside } from "@/lib/asides";
 import type { Locale } from "@/lib/content";
@@ -11,11 +12,8 @@ import "./pink-paper.css";
 
 // Theme: pink-paper. A post set as a newspaper front page: salmon paper, a
 // small-caps top bar closed by a double rule, a bold display-serif headline,
-// the text in two justified columns beside a lead photo with a pull quote
-// under it, a bold byline opening the first paragraph, and a sidebar box on
-// the right. It borrows the
-// conventions only: no masthead, no
-// publication name, and every word on the page is the post's own.
+// justified columns opening with a lead photo and a bold byline, and a
+// sidebar box on the right.
 // Colours and type live in pink-paper.css, scoped to .pp.
 
 
@@ -55,7 +53,6 @@ export function PinkPaperArticle({
   standfirst,
   meta,
   lead,
-  pullQuote,
   date,
   aside,
   post: Post,
@@ -69,8 +66,7 @@ export function PinkPaperArticle({
   standfirst?: string;
   /** The post's PostMeta line: date and language links. */
   meta: ReactNode;
-  lead?: { src: string; alt: string; caption?: string };
-  pullQuote?: string;
+  lead?: { src: string; alt: string; caption?: string; captionUrl?: string };
   /** The post's ISO date, for the byline. */
   date: string;
   /** The boxed aside under the story (front-matter `aside`). */
@@ -92,75 +88,92 @@ export function PinkPaperArticle({
         <article className="pp-main">
           <h1 className="pp-headline">{title}</h1>
           {standfirst ? <p className="pp-standfirst">{standfirst}</p> : null}
-          <div className="pp-lede">
-            <div className="pp-body">
-              <Prose>
-                <Post components={bylineComponents(locale, date)} />
-              </Prose>
-            </div>
-            {lead || pullQuote ? (
-              <div className="pp-aside">
-                {lead ? (
-                  <figure className="pp-figure">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- no `sharp` at runtime; see components/portrait.tsx */}
-                    <img src={lead.src} alt={lead.alt} width={640} height={640} />
-                    {lead.caption ? <figcaption>{lead.caption}</figcaption> : null}
-                  </figure>
-                ) : null}
-                {pullQuote ? (
-                  <blockquote className="pp-pull">
-                    <p>“{pullQuote}”</p>
-                  </blockquote>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+          <PinkPaperLede>
+            <Prose>
+              {lead ? (
+                <figure className="pp-figure">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- no `sharp` at runtime; see components/portrait.tsx */}
+                  <img src={lead.src} alt={lead.alt} width={640} height={640} />
+                  {lead.caption ? (
+                    <figcaption>
+                      {lead.captionUrl ? <a href={lead.captionUrl}>{lead.caption}</a> : lead.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : null}
+              <Post components={bylineComponents(locale, date)} />
+              {aside?.stepsInArticle ? <Mechanism aside={aside} className="pp-mechanism" /> : null}
+            </Prose>
+          </PinkPaperLede>
         </article>
-        {aside ? <CostBox aside={aside} /> : null}
-
+        {aside && (!aside.stepsInArticle || aside.formula || !aside.glossary) ? (
+          <CostSidebar aside={aside} />
+        ) : null}
+        {aside?.glossary ? (
+          <section className="pp-box pp-box-glossary">
+            <h2 className="pp-box-heading">{aside.glossary.heading}</h2>
+            <TermList terms={[...aside.terms, ...aside.glossary.terms]} />
+          </section>
+        ) : null}
       </div>
     </main>
   );
 }
 
-// The boxed aside, in the sidebar at the right of the story: the numbered
-// steps, then the cost formula and its terms. The formula's three terms sit over a rule as in a
-// textbook, the signs between them.
-function CostBox({ aside }: { aside: CostAside }) {
+function CostSidebar({ aside }: { aside: CostAside }) {
+  const { formula, glossary, terms } = aside;
+
   return (
-    <aside className="pp-box">
-      <section className="pp-box-steps">
-        <ol>
-          {aside.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </section>
-      <section className="pp-box-costs">
-        <p className="pp-formula">
-          <span className="pp-formula-term">{aside.formula.total}</span>
-          <span className="pp-formula-sign">=</span>
-          <span className="pp-formula-term">{aside.formula.fixed}</span>
-          <span className="pp-formula-sign">+</span>
-          <span className="pp-formula-term">{aside.formula.variable}</span>
-        </p>
-        <dl className="pp-terms">
-          {aside.terms.map(({ term, text, lands }) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>
-                {text}
-                {lands ? (
-                  <>
-                    {" "}
-                    <strong>{lands}</strong>
-                  </>
-                ) : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+    <aside className="pp-sidebar">
+      {aside.stepsInArticle ? null : <Mechanism aside={aside} className="pp-box pp-box-steps" />}
+      {formula || !glossary ? (
+        <section className="pp-box pp-box-costs">
+          {formula ? (
+            <p className="pp-formula">
+              <span className="pp-formula-term">{formula.total}</span>
+              <span className="pp-formula-sign">=</span>
+              <span className="pp-formula-term">{formula.fixed}</span>
+              <span className="pp-formula-sign">+</span>
+              <span className="pp-formula-term">{formula.variable}</span>
+            </p>
+          ) : null}
+          {glossary ? null : <TermList terms={terms} />}
+        </section>
+      ) : null}
     </aside>
+  );
+}
+
+function Mechanism({ aside, className }: { aside: CostAside; className: string }) {
+  return (
+    <section className={className}>
+      {aside.stepsHeading ? <h2 className="pp-box-heading">{aside.stepsHeading}</h2> : null}
+      <ol>
+        {aside.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function TermList({ terms }: { terms: CostAside["terms"] }) {
+  return (
+    <dl className="pp-terms">
+      {terms.map(({ term, text, lands }) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>
+            {text}
+            {lands ? (
+              <>
+                {" "}
+                <strong>{lands}</strong>
+              </>
+            ) : null}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

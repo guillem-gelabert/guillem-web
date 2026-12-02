@@ -6,30 +6,30 @@ import type { Locale } from "./content";
 // copy has the same shape.
 
 export type CostAside = {
+  stepsHeading?: string;
+  stepsInArticle?: boolean;
   steps: string[];
-  formula: { total: string; fixed: string; variable: string };
+  formula?: { total: string; fixed: string; variable: string };
   /** Each term of the formula, explained. `lands` is set in bold after
    *  the explanation: where capex and marginal cost sit. */
   terms: { term: string; text: string; lands?: string }[];
+  glossary?: { heading: string; terms: { term: string; text: string }[] };
 };
 
 const WORST_BUSINESS: Record<Locale, CostAside> = {
   en: {
+    stepsHeading: "The mechanism",
+    stepsInArticle: true,
     steps: [
       "The higher the upfront investment, the higher the risk.",
       "When there is competition, customers choose on price.",
       "There is an incentive to cut prices.",
-      "When customers choose on price, the only way to recover or pay off the capex is to survive, and so to sell more: cut prices and add capacity, to take customers from the competition or keep your own.",
+      "When customers choose on price, the only way to recover or pay off the CAPEX is to survive, and so to sell more: cut prices and add capacity, to take customers from the competition or keep your own.",
       "That raises total capacity: supply outstrips demand, so prices fall…",
       "The spiral only stops when prices can’t fall any further without losing money in the short term.",
       "When market share is all that matters, paying creditors stops being a priority.",
       "Investors lose.",
     ],
-    formula: {
-      total: "Average total cost",
-      fixed: "Average fixed cost",
-      variable: "Average variable cost",
-    },
     terms: [
       {
         term: "Average total cost",
@@ -38,14 +38,42 @@ const WORST_BUSINESS: Record<Locale, CostAside> = {
       {
         term: "Average fixed cost",
         text: "Fixed costs, the ones that do not change with the quantity produced, divided by the number of units produced.",
-        lands: "Capex goes here.",
+        lands: "CAPEX goes here.",
       },
       {
         term: "Average variable cost",
         text: "Variable costs, the ones that change with the quantity produced, divided by the number of units produced.",
-        lands: "Marginal cost, the cost of producing one more unit, goes here.",
       },
     ],
+    glossary: {
+      heading: "Glossary",
+      terms: [
+        {
+          term: "Capital expenditure (CAPEX)",
+          text: "Money a company spends on assets it expects to use for years, such as buildings or chips.",
+        },
+        {
+          term: "Compute",
+          text: "The processing power that computers use to train and run A.I. models.",
+        },
+        {
+          term: "Hyperscaler",
+          text: "A company that runs large data centres and rents computing power to customers.",
+        },
+        {
+          term: "Inference",
+          text: "The process of using a trained A.I. model to produce an answer or a prediction.",
+        },
+        {
+          term: "Marginal cost",
+          text: "The cost of producing one more unit.",
+        },
+        {
+          term: "Short seller",
+          text: "An investor who sells borrowed shares and aims to buy them back at a lower price.",
+        },
+      ],
+    },
   },
   de: {
     steps: [

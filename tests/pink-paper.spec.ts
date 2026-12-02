@@ -2,9 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // theme: pink-paper (components/pink-paper.tsx). The Hempton post in all
 // three locales is set as a newspaper front page: salmon paper, a section
-// line in the top bar, a display-serif headline, the text in two justified
-// columns beside a lead photo and a pull quote, and no standfirst on the page (hideStandfirst) though it still
-// feeds the meta description.
+// line in the top bar, a display-serif headline, and justified columns
+// opening with the lead photo. The standfirst still feeds the meta description.
 const POSTS = [
   { url: "/writing/the-worst-business-in-the-world", kicker: "Artificial intelligence" },
   { url: "/texte/das-schlechteste-geschaeft-der-welt", kicker: "Künstliche Intelligenz" },
@@ -29,7 +28,6 @@ for (const { url, kicker } of POSTS) {
         languageLinks: document.querySelectorAll(".pp-meta a[hreflang]").length,
         lead: document.querySelector<HTMLImageElement>(".pp-figure img")?.getAttribute("src") ?? "",
         leadAlt: document.querySelector<HTMLImageElement>(".pp-figure img")?.alt ?? "",
-        pull: document.querySelector(".pp-pull")?.textContent ?? "",
         description: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
       };
     });
@@ -49,45 +47,62 @@ for (const { url, kicker } of POSTS) {
     await expect(page.locator(".pp-byline")).toHaveCount(1);
     expect(facts.lead).toBe("/work/hempton-dream.webp");
     expect(facts.leadAlt).toContain("DeepDream");
-    expect(facts.pull.length).toBeGreaterThan(10);
-    // The pull quote is the post's own words.
-    const body = await page.locator(".pp .prose-site").textContent();
-    expect(body?.toLowerCase()).toContain(facts.pull.replace(/[“”]/g, "").toLowerCase());
+    await expect(page.locator(".pp-main blockquote")).toHaveCount(0);
   });
 }
 
-test("on desktop the text runs in two columns beside the photo", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(POSTS[0].url);
-  const layout = await page.evaluate(() => {
-    const body = document.querySelector(".pp .prose-site")!;
-    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-    return {
-      columns: getComputedStyle(body).columnCount,
-      align: getComputedStyle(body).textAlign,
-      hyphens: getComputedStyle(body).hyphens,
-      body: box(".pp-body"),
-      aside: box(".pp-aside"),
-    };
+for (const { width, height, columns } of [
+  { width: 1440, height: 900, columns: "3" },
+  { width: 1440, height: 1200, columns: "2" },
+  { width: 800, height: 900, columns: "2" },
+  { width: 375, height: 900, columns: "auto" },
+]) {
+  test(`at ${width}×${height} the story starts below the photo with column-count ${columns}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(POSTS[0].url);
+    if (columns !== "auto") {
+      await expect(page.locator(".pp .prose-site")).toHaveCSS("column-fill", "auto");
+    }
+    const layout = await page.evaluate(() => {
+      const body = document.querySelector(".pp .prose-site")!;
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const bodyRect = body.getBoundingClientRect();
+      const firstColumn = Array.from(body.children)
+        .flatMap(child => Array.from(child.getClientRects()))
+        .filter(rect => Math.abs(rect.left - bodyRect.left) < 1);
+      return {
+        columns: getComputedStyle(body).columnCount,
+        align: getComputedStyle(body).textAlign,
+        hyphens: getComputedStyle(body).hyphens,
+        body: bodyRect,
+        firstColumnBottom: Math.max(...firstColumn.map(rect => rect.bottom)),
+        lineHeight: parseFloat(getComputedStyle(body).lineHeight),
+        paragraphOffsets: Array.from(body.querySelectorAll(":scope > p"))
+          .flatMap(p => Array.from(p.getClientRects()))
+          .map(rect => rect.top - bodyRect.top),
+        photo: box(".pp-figure"),
+        first: box(".pp-byline"),
+        last: Array.from(body.querySelectorAll("p")).at(-1)!.getBoundingClientRect(),
+      };
+    });
+    expect(layout.columns).toBe(columns);
+    expect(layout.hyphens).toBe("auto");
+    expect(layout.photo.left).toBeCloseTo(layout.body.left);
+    expect(layout.first.left).toBeCloseTo(layout.photo.left);
+    expect(layout.first.top - layout.photo.bottom).toBeGreaterThanOrEqual(0);
+    expect(layout.first.top - layout.photo.bottom).toBeLessThan(24);
+    if (columns !== "auto") {
+      expect(layout.align).toBe("justify");
+      expect(layout.last.left).toBeGreaterThan(layout.photo.right);
+      expect(layout.body.bottom - layout.firstColumnBottom).toBeLessThanOrEqual(layout.lineHeight * 2);
+      expect(layout.body.height).toBeGreaterThanOrEqual(height * .9);
+      for (const offset of layout.paragraphOffsets) {
+        const nearestLine = Math.round(offset / layout.lineHeight) * layout.lineHeight;
+        expect(Math.abs(offset - nearestLine)).toBeLessThan(1);
+      }
+    }
   });
-  expect(layout.columns).toBe("2");
-  expect(layout.align).toBe("justify");
-  expect(layout.hyphens).toBe("auto");
-  expect(layout.aside.left).toBeGreaterThan(layout.body.right - 1);
-  // The columns stay short enough to read without scrolling back up.
-  expect(layout.body.height).toBeLessThan(900);
-});
-
-test("on a phone the front page stacks into one column", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto(POSTS[0].url);
-  await expect(page.locator(".pp .prose-site")).toHaveCSS("column-count", "auto");
-  const [body, aside] = await Promise.all([
-    page.locator(".pp-body").boundingBox(),
-    page.locator(".pp-aside").boundingBox(),
-  ]);
-  expect(aside!.y).toBeGreaterThan(body!.y + body!.height - 1);
-});
+}
 
 test("the pink-paper theme does not scroll sideways at 375px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
@@ -101,38 +116,62 @@ test("the pink-paper theme does not scroll sideways at 375px", async ({ page }) 
 });
 
 for (const { url } of POSTS) {
-  test(`${url} carries the boxed aside: eight steps and the cost formula`, async ({ page }) => {
+  test(`${url} renders the steps and cost definitions`, async ({ page }) => {
     await page.goto(url);
-    const box = page.locator("aside.pp-box");
-    await expect(box).toHaveCount(1);
-    await expect(box.locator("ol > li")).toHaveCount(8);
-    await expect(box.locator(".pp-formula-term")).toHaveCount(3);
-    await expect(box.locator(".pp-formula-sign")).toHaveText(["=", "+"]);
-    // Every term explained, and the two placements called out.
-    await expect(box.locator(".pp-terms dt")).toHaveCount(3);
-    await expect(box.locator(".pp-terms strong")).toHaveCount(2);
-    await expect(box.locator(".pp-terms strong").first()).toContainText(/capex/i);
-    await expect(box.locator(".pp-terms strong").last()).toContainText(/marginal|Grenzkosten/i);
+    const sidebar = page.locator("aside.pp-sidebar");
+    const english = url === POSTS[0].url;
+    const steps = english ? page.locator(".pp-lede .pp-mechanism") : sidebar.locator(".pp-box-steps");
+    await expect(steps.locator("ol > li")).toHaveCount(8);
+    const box = sidebar.locator(".pp-box-costs");
+    await expect(box).toHaveCount(english ? 0 : 1);
+    if (!english) {
+      await expect(box.locator(".pp-formula-term")).toHaveCount(3);
+      await expect(box.locator(".pp-formula-sign")).toHaveText(["=", "+"]);
+    }
+    const glossary = page.locator(".pp-sheet > .pp-box-glossary");
+    const definitions = (english ? glossary : box).locator(".pp-terms");
+    await expect(definitions).toHaveCount(1);
+    await expect(definitions.locator("dt")).toHaveCount(english ? 9 : 3);
+    if (english) {
+      await expect(page.locator(".pp-figure figcaption").getByRole("link")).toHaveText(
+        "John Hempton after following the DeepDream tutorial",
+      );
+      await expect(page.locator(".pp-figure figcaption").getByRole("link")).toHaveAttribute(
+        "href",
+        "https://www.tensorflow.org/tutorials/generative/deepdream",
+      );
+      await expect(glossary.locator("dt").filter({ hasText: /^Average/ })).toHaveText([
+        "Average total cost",
+        "Average fixed cost",
+        "Average variable cost",
+      ]);
+      await expect(glossary.getByText("Capital expenditure (CAPEX)", { exact: true })).toBeVisible();
+      await expect(glossary.getByText("Marginal cost", { exact: true })).toBeVisible();
+      await expect(glossary.locator("dt").first()).toHaveCSS("text-decoration-style", "dotted");
+      await expect(glossary.locator("dt").filter({ hasText: /^(Market share|Depreciation)$/ })).toHaveCount(0);
+    }
+    await expect(definitions.locator("strong")).toHaveCount(english ? 1 : 2);
+    await expect(definitions.locator("strong").first()).toContainText(/capex/i);
+    if (!english) await expect(definitions.locator("strong").last()).toContainText(/marginal|Grenzkosten/i);
   });
 }
 
-test("on desktop the aside is a sidebar at the right, steps over the formula", async ({ page }) => {
+test("the English mechanism flows with the article and the glossary follows it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(POSTS[0].url);
-  const [main, box, steps, costs] = await Promise.all([
+  await expect(page.locator(".pp-lede").getByRole("heading", { name: "The mechanism" })).toBeVisible();
+  await expect(page.locator(".pp-sidebar")).toHaveCount(0);
+  const [main, glossary] = await Promise.all([
     page.locator(".pp-main").boundingBox(),
-    page.locator(".pp-box").boundingBox(),
-    page.locator(".pp-box-steps").boundingBox(),
-    page.locator(".pp-box-costs").boundingBox(),
+    page.locator(".pp-box-glossary").boundingBox(),
   ]);
-  expect(box!.x).toBeGreaterThan(main!.x + main!.width - 1);
-  expect(Math.abs(box!.y - main!.y)).toBeLessThan(2);
-  expect(costs!.y).toBeGreaterThan(steps!.y + steps!.height - 1);
+  expect(glossary!.y).toBeGreaterThan(main!.y + main!.height);
+  expect(glossary!.width).toBeCloseTo(main!.width);
 });
 
-test("the aside's steps keep their numbers", async ({ page }) => {
+test("the mechanism's steps keep their numbers", async ({ page }) => {
   await page.goto(POSTS[0].url);
-  await expect(page.locator(".pp-box ol")).toHaveCSS("list-style-type", "decimal");
+  await expect(page.locator(".pp-mechanism ol")).toHaveCSS("list-style-type", "decimal");
 });
 
 test("the English post writes A.I. with points, never bare AI", async ({ page }) => {

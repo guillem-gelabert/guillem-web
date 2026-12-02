@@ -96,10 +96,10 @@ export default async function WritingPost({
                 src: entry.frontmatter.leadImage,
                 alt: entry.frontmatter.leadImageAlt ?? "",
                 caption: entry.frontmatter.leadCaption,
+                captionUrl: entry.frontmatter.leadCaptionUrl,
               }
             : undefined
         }
-        pullQuote={entry.frontmatter.pullQuote}
         title={entry.frontmatter.title}
         standfirst={entry.frontmatter.hideStandfirst ? undefined : entry.frontmatter.standfirst}
         meta={
