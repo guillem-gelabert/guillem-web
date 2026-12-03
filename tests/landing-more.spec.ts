@@ -38,7 +38,11 @@ test("the whataboutisms entry opens a separate article page", async ({ page }) =
   await expect(post.locator("ol > li")).toHaveCount(4);
   await expect(post.getByRole("link", { name: "whataboutism", exact: true }))
     .toHaveAttribute("href", "https://en.wikipedia.org/wiki/Whataboutism");
-  await expect(page.getByRole("link", { name: "← Guillem Gelabert" })).toHaveAttribute("href", "/");
+  const banner = page.getByRole("banner");
+  await expect(banner.getByText("guillem", { exact: true })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "More writing" })).toBeVisible();
+  await banner.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL("/");
 });
 
 test("the mirrored scene is the 'More work' landmark and holds every piece after the first", async ({

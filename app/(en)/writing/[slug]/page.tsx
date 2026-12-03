@@ -97,6 +97,7 @@ export default async function WritingPost({
     return (
       <RedditPost
         title={entry.frontmatter.title}
+        pathname={postPath("en", entry.slug)}
         meta={
           <PostMeta
             locale="en"
