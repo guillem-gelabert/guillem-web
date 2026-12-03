@@ -24,8 +24,9 @@ export type PostFrontmatter = {
    *  four shades, dot matrix, dot shadow, ghosting. Needs shades.
    *  "pink-paper": components/pink-paper.tsx — set like a business paper's
    *  article: salmon paper, kicker, display-serif headline, Georgia body.
-   *  "figure-only": the English writing route displays only the post body. */
-  theme?: "gameboy" | "pink-paper" | "figure-only";
+   *  "figure-only": the English writing route displays only the post body.
+   *  "reddit": the English writing route displays the post as a discussion thread. */
+  theme?: "gameboy" | "pink-paper" | "figure-only" | "reddit";
   /** The section line in the top bar (theme pink-paper). */
   kicker?: string;
   /** Theme pink-paper's lead photo: an image under public/, 640x640, its
@@ -117,8 +118,8 @@ export function assertFrontmatter(fm: unknown, file: string): asserts fm is Post
       }
     }
     if (f.theme !== undefined) {
-      if (f.theme !== "gameboy" && f.theme !== "pink-paper" && f.theme !== "figure-only") {
-        problems.push("theme must be 'gameboy', 'pink-paper', or 'figure-only'");
+      if (f.theme !== "gameboy" && f.theme !== "pink-paper" && f.theme !== "figure-only" && f.theme !== "reddit") {
+        problems.push("theme must be 'gameboy', 'pink-paper', 'figure-only', or 'reddit'");
       } else if (f.theme === "gameboy" && f.shades === undefined) {
         problems.push("theme gameboy needs shades");
       }

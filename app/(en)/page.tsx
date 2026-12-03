@@ -8,7 +8,6 @@ import { StorySlot } from "@/components/landing/story-slot";
 import { MoreWork } from "@/components/landing/more-work";
 import { BacklogWedge } from "@/components/landing/backlog-wedge";
 import { LandingSeam } from "@/components/landing/landing-seam";
-import { FrontpagePost } from "@/components/landing/frontpage-post";
 
 // This route carries no client directive. Phase 1 marked whole pages as
 // Client Components to reach the scroll-trail hook; doing that here would
@@ -123,7 +122,6 @@ export default async function Landing() {
           <StorySlot />
         </section>
       }
-      post={<FrontpagePost />}
       // Every piece after the first, then the writing, on the mirrored
       // scene below the fold, and the backlog as the red wedge at its foot.
       // The section names itself (aria-labelledby, in landing-seam.tsx).

@@ -9,6 +9,7 @@ import { PostMeta } from "@/components/post-meta";
 import { PostPalette } from "@/components/post-palette";
 import { GameboyScreen } from "@/components/gameboy-screen";
 import { PinkPaperArticle } from "@/components/pink-paper";
+import { RedditPost } from "@/components/reddit-post";
 import { ASIDES, isAsideKey } from "@/lib/asides";
 import { postOpenGraph } from "@/lib/metadata";
 
@@ -91,6 +92,24 @@ export default async function WritingPost({
   }
 
   const twins = await translationsOf(entry);
+
+  if (entry.frontmatter.theme === "reddit") {
+    return (
+      <RedditPost
+        title={entry.frontmatter.title}
+        meta={
+          <PostMeta
+            locale="en"
+            date={entry.frontmatter.date}
+            translations={translationLinks(twins)}
+            draft={entry.frontmatter.draft}
+          />
+        }
+      >
+        <Post />
+      </RedditPost>
+    );
+  }
 
   if (entry.frontmatter.theme === "pink-paper") {
     return (

@@ -24,17 +24,20 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
-test("the full frontpage post appears before Projects", async ({ page }) => {
-  const post = page.getByRole("article", { name: "What about whataboutisms?" });
-  await expect(post.getByRole("heading", { level: 2 })).toHaveText(
-    "What about whataboutisms?",
-  );
+test("the whataboutisms entry opens a separate article page", async ({ page }) => {
+  const title = "What about whataboutisms?";
+  const link = page.getByRole("link", { name: `Read: ${title}` });
+  await expect(link).toHaveAttribute("href", "/writing/what-about-whataboutisms");
+  await expect(page.getByText("The advent of the post-truth culture", { exact: false })).toHaveCount(0);
+
+  await link.click();
+  const post = page.getByRole("article", { name: title });
+  await expect(post.getByRole("heading", { level: 1 })).toHaveText(title);
   await expect(post.locator("blockquote")).toHaveCount(4);
   await expect(post.locator("ol > li")).toHaveCount(4);
   await expect(post.getByRole("link", { name: "whataboutism", exact: true }))
     .toHaveAttribute("href", "https://en.wikipedia.org/wiki/Whataboutism");
-  await expect(page.locator("#whataboutisms").locator("xpath=../following-sibling::*[1]"))
-    .toHaveAttribute("id", "seam-more");
+  await expect(page.getByRole("link", { name: "← Guillem Gelabert" })).toHaveAttribute("href", "/");
 });
 
 test("the mirrored scene is the 'More work' landmark and holds every piece after the first", async ({
@@ -425,7 +428,7 @@ test("the background carries on across the fold, the content is upright", async 
   const measured = await page.evaluate(() => {
     const main = document.querySelector("main") as HTMLElement;
     const scene = document.querySelector("#seam-scene-mirrored") as HTMLElement;
-    const list = scene.querySelector(".seam-more-list") as HTMLElement;
+    const list = scene.querySelector("ol") as HTMLElement;
     const styles = getComputedStyle(main);
     const box = main.getBoundingClientRect();
     return {
@@ -451,12 +454,13 @@ test("the background carries on across the fold, the content is upright", async 
   expect(measured.list).toBe("none");
 });
 
-test("the grid fills the Projects section inside its insets and the first pair starts at the top-left", async ({
+test("the grid fills the scene inside its insets and the first pair starts at the top-left", async ({
   page,
 }) => {
-  // Projects follows the frontpage article and carries its own padding.
+  // The box (#seam-more) is the scene's full width and carries the insets
+  // as padding, so the LIST inside it is what sits inset from the scene.
   const measured = await page.evaluate(() => {
-    const scene = document.querySelector("#seam-more")!.getBoundingClientRect();
+    const scene = document.querySelector("#seam-scene-mirrored")!.getBoundingClientRect();
     const box = document.querySelector("#seam-more ol")!.getBoundingClientRect();
     const first = document.querySelector("#seam-more li")!.getBoundingClientRect();
     return {
@@ -717,7 +721,7 @@ test("a lone pair is held to the scene's height in a short window", async ({ pag
   // One column, as a lone pair lays.
   await page.evaluate(() => (document.querySelector("#seam-more ol") as HTMLElement).style.setProperty("--pair-count", "1"));
   const measured = await page.evaluate(() => {
-    const scene = document.querySelector("#seam-more")!.getBoundingClientRect();
+    const scene = document.querySelector("#seam-scene-mirrored")!.getBoundingClientRect();
     const list = document.querySelector("#seam-more ol")!.getBoundingClientRect();
     const pair = document.querySelector("#seam-more li")!.getBoundingClientRect();
     const circle = document.querySelector("#seam-more .seam-pair-circle")!.getBoundingClientRect();

@@ -13,6 +13,13 @@ export type NoteEntry = {
 /** Grid order: posts, then TILs, then reviews. */
 export const NOTES: readonly NoteEntry[] = [
   {
+    title: "What about whataboutisms?",
+    subtitle: "When does pointing out a double standard make an argument stronger?",
+    href: "/writing/what-about-whataboutisms",
+    tag: null,
+    shot: null,
+  },
+  {
     title: "How are you doing?",
     subtitle: "A reading of your present state on three basic dimensions of feeling.",
     href: "/writing/pad-emotional-state-model",
