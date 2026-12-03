@@ -45,6 +45,28 @@ test("the whataboutisms entry opens a separate article page", async ({ page }) =
   await expect(page).toHaveURL("/");
 });
 
+test("the article saves your vote and shares its canonical URL to Reddit", async ({ page }) => {
+  await page.goto("/writing/what-about-whataboutisms");
+  const vote = page.getByRole("group", { name: "Your vote" });
+  const up = vote.getByRole("button", { name: "Upvote" });
+  const down = vote.getByRole("button", { name: "Downvote" });
+
+  await up.click();
+  await expect(up).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(up).toHaveAttribute("aria-pressed", "true");
+  await down.click();
+  await expect(up).toHaveAttribute("aria-pressed", "false");
+  await expect(down).toHaveAttribute("aria-pressed", "true");
+  await down.click();
+  await expect(down).toHaveAttribute("aria-pressed", "false");
+
+  const shareHref = await page.getByRole("link", { name: "Share on Reddit" }).getAttribute("href");
+  const share = new URL(shareHref!);
+  expect(share.origin + share.pathname).toBe("https://www.reddit.com/submit");
+  expect(share.searchParams.get("url")).toBe("https://www.guillem.ch/writing/what-about-whataboutisms");
+});
+
 test("the mirrored scene is the 'More work' landmark and holds every piece after the first", async ({
   page,
 }) => {

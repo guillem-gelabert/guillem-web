@@ -16,6 +16,7 @@
   padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
   border-block-end: 1px solid #c9d3d7;
   background: #fff;
+  flex-wrap: wrap;
 }
 
 .wordmark {
@@ -25,7 +26,8 @@
   letter-spacing: -0.055em;
 }
 
-.home {
+.home,
+.share {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -37,6 +39,13 @@
   font-weight: 600;
 }
 
+.share {
+  margin-inline-start: auto;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--thread-line);
+  min-height: 2.25rem;
+}
+
 .homeIcon {
   width: 1.125rem;
   aspect-ratio: 1;
@@ -44,7 +53,8 @@
   clip-path: polygon(50% 3%, 100% 46%, 88% 46%, 88% 96%, 59% 96%, 59% 65%, 41% 65%, 41% 96%, 12% 96%, 12% 46%, 0 46%);
 }
 
-.home:hover {
+.home:hover,
+.share:hover {
   background: #edf2f4;
 }
 
@@ -87,15 +97,47 @@
   background: #f2f5f6;
 }
 
-.threadRail span {
+.vote {
   display: grid;
-  width: 2rem;
-  aspect-ratio: 1;
+  justify-items: center;
+  gap: 0.125rem;
+  color: #34464e;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vote button {
+  display: grid;
+  width: 2.125rem;
+  height: 2rem;
   place-items: center;
-  border-radius: 50%;
-  background: var(--thread-accent);
-  color: #fff;
-  font: 700 1.125rem / 1 system-ui, sans-serif;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.vote button:hover,
+.vote button[aria-pressed="true"] {
+  background: #e2eaed;
+}
+
+.upvote[aria-pressed="true"] {
+  color: var(--thread-accent);
+}
+
+.downvote[aria-pressed="true"] {
+  color: #235da3;
+}
+
+.vote button span {
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  clip-path: polygon(50% 4%, 100% 56%, 68% 56%, 68% 96%, 32% 96%, 32% 56%, 0 56%);
+}
+
+.downvote span {
+  rotate: 180deg;
 }
 
 .threadRail::after {
@@ -143,12 +185,33 @@
 
 .byline {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0 0.5rem;
   margin-block-end: 0.5rem;
   color: #4b5d65;
   font-size: 0.875rem;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avatar {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid #192f3c;
+  border-radius: 0.375rem;
+  background: repeating-linear-gradient(135deg, #192f3c 0 4px, #27495a 4px 8px);
+  color: #ffdfac;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 .byline strong {
@@ -204,7 +267,7 @@
   text-decoration-thickness: 2px;
 }
 
-.page a:focus-visible {
+.page :is(a, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
@@ -216,6 +279,17 @@
 }
 
 @media (max-width: 36rem) {
+  .topBar {
+    gap: 0.25rem 0.5rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .home,
+  .share {
+    gap: 0.375rem;
+    padding-inline: 0.375rem;
+  }
+
   .post {
     align-items: start;
   }
