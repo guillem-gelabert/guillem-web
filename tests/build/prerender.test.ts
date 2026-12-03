@@ -602,18 +602,27 @@ test("/'s production HTML carries the nameplate, tagline, every work piece and e
   assert.doesNotMatch(main, /<nav\b|<button\b/);
 });
 
-test("/'s links are the story first, then only work and note destinations — no mail link, no new tabs", async () => {
+test("/ links to the featured story first, then article references and work and notes", async () => {
   const routes = await getRoutes();
   const root = routes.get("")!;
   const main = root.match(/<main\b[\s\S]*?<\/main>/)![0];
-  const hrefs = [...main.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].map((match) => match[1]);
+  const post = main.match(/<article\b[^>]*\bid="whataboutisms"[\s\S]*?<\/article>/)?.[0];
+  assert.ok(post, "/ must prerender the frontpage article");
+  const references = [...post.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].map((match) => match[1]);
+  assert.ok(references.includes("https://en.wikipedia.org/wiki/Whataboutism"));
+  assert.ok(references.every((href) =>
+    href.startsWith("https://en.wikipedia.org/wiki/") ||
+    href.startsWith("https://nvidianews.nvidia.com/_gallery/download_pdf/")
+  ));
+  const hrefs = [...main.replace(post, "").matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)]
+    .map((match) => match[1]);
 
   assert.equal(hrefs[0], WORK[0].href, "the story slot must be the first link on /");
   const allowed = new Set([...WORK, ...NOTES].map((piece) => piece.href));
   assert.deepEqual(
     hrefs.filter((href) => !allowed.has(href)),
     [],
-    "/ must link only to WORK and NOTES destinations",
+    "links outside the article must point only to WORK and NOTES destinations",
   );
   assert.deepEqual(new Set(hrefs), allowed, "every WORK and NOTES destination must be linked from /");
   assert.equal(root.includes("mailto:"), false, "/ carries no contact block and so no mail link");

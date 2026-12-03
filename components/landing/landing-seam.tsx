@@ -11,6 +11,7 @@ type LandingSeamProps = {
   positioning: ReactNode;
   caseStudyHead: ReactNode;
   caseStudy: ReactNode;
+  post: ReactNode;
   /** Everything after the hero, rendered in the second scene below the fold. */
   more: ReactNode;
 };
@@ -32,6 +33,7 @@ export function LandingSeam({
   positioning,
   caseStudyHead,
   caseStudy,
+  post,
   more,
 }: LandingSeamProps) {
   const pageRef = useRef<HTMLElement>(null);
@@ -147,20 +149,21 @@ export function LandingSeam({
           way down, so the texture runs on across the fold with no layer
           boundary there to open. The id and class keep the old "mirrored"
           name for the tests that key on them. */}
-      {/* aria-labelledby, not aria-label: the section has a visible heading
-          now, and naming it something else would give a screen reader
-          "More work" for a region titled PROJECTS. */}
       <section
-        aria-labelledby="seam-more-title"
         className={`seam-scene seam-scene-mirrored ${styles.scene} ${styles.sceneMirrored}`}
         id="seam-scene-mirrored"
       >
-        <div id="seam-more" className={`seam-more ${styles.more}`}>
+        {post}
+        <section
+          aria-labelledby="seam-more-title"
+          id="seam-more"
+          className={`seam-more ${styles.more}`}
+        >
           <h2 id="seam-more-title" className={`seam-more-title ${styles.moreTitle}`}>
             Projects
           </h2>
           {more}
-        </div>
+        </section>
       </section>
     </main>
   );
