@@ -36,8 +36,24 @@ test("the whataboutisms entry opens a separate article page", async ({ page }) =
   await expect(post.getByText("Posted by u/guillem", { exact: true })).toBeVisible();
   await expect(post.locator("blockquote")).toHaveCount(4);
   await expect(post.locator("ol > li")).toHaveCount(4);
+  await expect(post.getByRole("link")).toHaveText([
+    "post-truth culture",
+    "red herring",
+    "sunk-cost fallacy",
+    "straw man",
+    "slippery slope",
+    "moving the goalposts",
+    "fallacy fallacy",
+    "whataboutism",
+    "Michael Graber",
+    "tu quoque",
+    "ad hominem",
+  ]);
   await expect(post.getByRole("link", { name: "whataboutism", exact: true }))
     .toHaveAttribute("href", "https://en.wikipedia.org/wiki/Whataboutism");
+  await expect(post.locator("blockquote").getByRole("link", { name: "Michael Graber" }))
+    .toHaveAttribute("href", "https://ws-old.parlament.ch/councillors/4319");
+  await expect(post).not.toContainText("Swiss People's Party MP");
   const banner = page.getByRole("banner");
   await expect(banner.getByText("guillem", { exact: true })).toBeVisible();
   await expect(banner.locator('img[src="/reddit-logo.png"]')).toBeVisible();
