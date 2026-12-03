@@ -33,6 +33,7 @@ test("the whataboutisms entry opens a separate article page", async ({ page }) =
   await link.click();
   const post = page.getByRole("article", { name: title });
   await expect(post.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(post.getByText("Posted by u/guillem", { exact: true })).toBeVisible();
   await expect(post.locator("blockquote")).toHaveCount(4);
   await expect(post.locator("ol > li")).toHaveCount(4);
   await expect(post.getByRole("link", { name: "whataboutism", exact: true }))
