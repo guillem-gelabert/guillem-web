@@ -20,14 +20,16 @@
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   color: var(--thread-accent);
   font-size: 1.625rem;
   font-weight: 800;
   letter-spacing: -0.055em;
 }
 
-.home,
-.share {
+.home {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -39,13 +41,6 @@
   font-weight: 600;
 }
 
-.share {
-  margin-inline-start: auto;
-  padding-inline: 0.625rem;
-  border: 1px solid var(--thread-line);
-  min-height: 2.25rem;
-}
-
 .homeIcon {
   width: 1.125rem;
   aspect-ratio: 1;
@@ -53,8 +48,7 @@
   clip-path: polygon(50% 3%, 100% 46%, 88% 46%, 88% 96%, 59% 96%, 59% 65%, 41% 65%, 41% 96%, 12% 96%, 12% 46%, 0 46%);
 }
 
-.home:hover,
-.share:hover {
+.home:hover {
   background: #edf2f4;
 }
 
@@ -284,8 +278,7 @@
     padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
   }
 
-  .home,
-  .share {
+  .home {
     gap: 0.375rem;
     padding-inline: 0.375rem;
   }

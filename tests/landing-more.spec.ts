@@ -40,12 +40,14 @@ test("the whataboutisms entry opens a separate article page", async ({ page }) =
     .toHaveAttribute("href", "https://en.wikipedia.org/wiki/Whataboutism");
   const banner = page.getByRole("banner");
   await expect(banner.getByText("guillem", { exact: true })).toBeVisible();
+  await expect(banner.locator('img[src="/reddit-logo.png"]')).toBeVisible();
+  await expect(banner.getByRole("link")).toHaveCount(1);
   await expect(page.getByRole("complementary", { name: "More writing" })).toBeVisible();
   await banner.getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL("/");
 });
 
-test("the article saves your vote and shares its canonical URL to Reddit", async ({ page }) => {
+test("the article saves your vote", async ({ page }) => {
   await page.goto("/writing/what-about-whataboutisms");
   const vote = page.getByRole("group", { name: "Your vote" });
   const up = vote.getByRole("button", { name: "Upvote" });
@@ -60,11 +62,6 @@ test("the article saves your vote and shares its canonical URL to Reddit", async
   await expect(down).toHaveAttribute("aria-pressed", "true");
   await down.click();
   await expect(down).toHaveAttribute("aria-pressed", "false");
-
-  const shareHref = await page.getByRole("link", { name: "Share on Reddit" }).getAttribute("href");
-  const share = new URL(shareHref!);
-  expect(share.origin + share.pathname).toBe("https://www.reddit.com/submit");
-  expect(share.searchParams.get("url")).toBe("https://www.guillem.ch/writing/what-about-whataboutisms");
 });
 
 test("the mirrored scene is the 'More work' landmark and holds every piece after the first", async ({

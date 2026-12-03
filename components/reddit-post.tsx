@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { NOTES } from "@/lib/notes";
-import { SITE_URL } from "@/lib/site";
 import { PostVote } from "./post-vote";
 import styles from "./reddit-post.module.css";
 
@@ -15,22 +14,18 @@ type RedditPostProps = {
 
 export function RedditPost({ title, pathname, meta, children }: RedditPostProps) {
   const related = NOTES.filter((note) => note.href !== pathname);
-  const share = new URL("https://www.reddit.com/submit");
-  share.searchParams.set("url", new URL(pathname, SITE_URL).href);
-  share.searchParams.set("title", title);
 
   return (
     <div className={styles.page}>
       <header className={styles.topBar}>
-        <span className={styles.wordmark}>guillem</span>
+        <span className={styles.wordmark}>
+          <Image src="/reddit-logo.png" alt="" width={26} height={26} unoptimized />
+          guillem
+        </span>
         <Link href="/" className={styles.home}>
           <span className={styles.homeIcon} aria-hidden="true" />
           Home
         </Link>
-        <a href={share.href} className={styles.share}>
-          <Image src="/reddit-share.png" alt="" width={22} height={22} unoptimized />
-          Share on Reddit
-        </a>
       </header>
       <main className={styles.layout}>
         <article aria-labelledby="post-title" className={styles.post}>
