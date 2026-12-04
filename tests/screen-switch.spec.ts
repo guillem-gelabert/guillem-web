@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 // in all dimensions", and back again on the way up. Markers in the MDX
 // (<ScreenSwitch />) set html[data-screen].
 
-const ROUTE = "/writing/what-are-embeddings";
+const ROUTE = "/what-are-embeddings";
 
 async function scrollToMarker(page: Page, to: string) {
   await page.locator(`[data-screen-switch="${to}"]`).evaluate((el) => {

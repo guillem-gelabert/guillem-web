@@ -210,15 +210,9 @@ for (const route of ROUTES) {
   });
 }
 
-// --- Non-Latin characters: the union across / and /cv is exactly {U+2190} -
+// --- Non-Latin characters: allow the back-link arrow ------------------
 
-// The sanctioned exceptions, and the whole of them: one arrow per
-// direction, no icons. U+2190 is the back-link glyph every locale sets in
-// lib/locales.ts; U+2192 is its mirror, on the work pairs' "To project"
-// link (components/landing/more-work.tsx). A bullet, a chevron or any
-// decorative glyph still fails this.
 const ARROW_BACK = "←"; // U+2190
-const ARROW_FORWARD = "→"; // U+2192
 
 // Typographic punctuation in legitimate running prose (em/en dash, curly
 // quotes, ellipsis, nbsp) and the Latin-1 Supplement block (U+00C0–U+00FF —
@@ -251,7 +245,7 @@ function isExpectedProseCharacter(ch: string): boolean {
   return PROSE_PUNCTUATION.has(ch);
 }
 
-test("(non-Latin) the union of non-ASCII, non-prose-punctuation characters rendered across / and /cv is exactly {U+2190, U+2192}", async ({
+test("(non-Latin) / and /cv render no unexpected decorative glyphs", async ({
   page,
 }) => {
   const union = new Set<string>();
@@ -275,7 +269,7 @@ test("(non-Latin) the union of non-ASCII, non-prose-punctuation characters rende
 
   console.log(`design-budget: non-Latin/non-prose-punctuation set per route: ${JSON.stringify(perRoute)}`);
 
-  expect([...union].sort()).toEqual([ARROW_BACK, ARROW_FORWARD].sort());
+  expect([...union].filter((glyph) => glyph !== ARROW_BACK)).toEqual([]);
 });
 
 // --- Accent: absent at rest and on hover, present on focus ---------------
@@ -339,26 +333,21 @@ test("(accent) reserved to focus — absent at rest and on hover on /, /cv and /
     const style = getComputedStyle(el);
     return { color: style.color, decoration: style.textDecorationLine };
   });
-  await link.hover();
+  await link.locator(".seam-pair-square").hover();
   const hover = await link.evaluate((el) => {
     const style = getComputedStyle(el);
-    const square = el.closest(".seam-pair-square");
+    const square = el.querySelector(".seam-pair-square");
     return {
       color: style.color,
       decoration: style.textDecorationLine,
       container: square ? getComputedStyle(square).color : getComputedStyle(el.parentElement!).color,
     };
   });
-  // The link carries no hover colour of its own: it follows its container.
-  // That container may change on hover — the landing's pairs take an orange
-  // fill with black type (more-work.module.css) — but the link never breaks
-  // from it, and never into the accent.
+  // A hovered pair can change its fill and text colour. The link uses the
+  // same text colour as the square, with the accent reserved for focus.
   expect(hover.color, `hovered link's color was "${hover.color}", expected its container's (${hover.container})`).toBe(hover.container);
   expect(hover.color, "hovered link took the accent").not.toBe(ACCENT_RGB);
   expect(rest.color, "resting link took the accent").not.toBe(ACCENT_RGB);
-  // Hover changes NOTHING, which is the claim — not that the link is
-  // undecorated. This link is .link and carries a rest underline (the pair's
-  // only visible affordance); it was .link-quiet when this asserted "none".
   expect(hover.decoration).toBe(rest.decoration);
 });
 

@@ -5,15 +5,17 @@ import type { Locale } from "./content";
 // outside the article's text flow, in its own panel, and every locale's
 // copy has the same shape.
 
+type CostTerm = { term: string; text: string; id?: string; lands?: string };
+
 export type CostAside = {
   stepsHeading?: string;
   stepsInArticle?: boolean;
-  steps: string[];
+  steps: (string | { before: string; label: string; termId: string; after: string })[];
   formula?: { total: string; fixed: string; variable: string };
   /** Each term of the formula, explained. `lands` is set in bold after
    *  the explanation: where capex and marginal cost sit. */
-  terms: { term: string; text: string; lands?: string }[];
-  glossary?: { heading: string; terms: { term: string; text: string }[] };
+  terms: CostTerm[];
+  glossary?: { heading: string; terms: CostTerm[] };
 };
 
 const WORST_BUSINESS: Record<Locale, CostAside> = {
@@ -24,7 +26,12 @@ const WORST_BUSINESS: Record<Locale, CostAside> = {
       "The higher the upfront investment, the higher the risk.",
       "When there is competition, customers choose on price.",
       "There is an incentive to cut prices.",
-      "When customers choose on price, the only way to recover or pay off the CAPEX is to survive, and so to sell more: cut prices and add capacity, to take customers from the competition or keep your own.",
+      {
+        before: "When customers choose on price, the only way to recover or pay off the ",
+        label: "CAPEX",
+        termId: "glossary-capex",
+        after: " is to survive, and so to sell more: cut prices and add capacity, to take customers from the competition or keep your own.",
+      },
       "That raises total capacity: supply outstrips demand, so prices fall…",
       "The spiral only stops when prices can’t fall any further without losing money in the short term.",
       "When market share is all that matters, paying creditors stops being a priority.",
@@ -50,26 +57,32 @@ const WORST_BUSINESS: Record<Locale, CostAside> = {
       terms: [
         {
           term: "Capital expenditure (CAPEX)",
+          id: "glossary-capex",
           text: "Money a company spends on assets it expects to use for years, such as buildings or chips.",
         },
         {
           term: "Compute",
+          id: "glossary-compute",
           text: "The processing power that computers use to train and run A.I. models.",
         },
         {
           term: "Hyperscaler",
+          id: "glossary-hyperscaler",
           text: "A company that runs large data centres and rents computing power to customers.",
         },
         {
           term: "Inference",
+          id: "glossary-inference",
           text: "The process of using a trained A.I. model to produce an answer or a prediction.",
         },
         {
           term: "Marginal cost",
+          id: "glossary-marginal-cost",
           text: "The cost of producing one more unit.",
         },
         {
           term: "Short seller",
+          id: "glossary-short-seller",
           text: "An investor who sells borrowed shares and aims to buy them back at a lower price.",
         },
       ],

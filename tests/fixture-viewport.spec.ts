@@ -70,7 +70,7 @@ for (const viewport of VIEWPORTS) {
   test.describe(`at ${viewport.width}px`, () => {
     test(`every Prose Contract element renders at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
-      await page.goto("/writing/fixture");
+      await page.goto("/fixture");
       await page.evaluate(() => document.fonts.ready);
 
       const { counts } = await readFixture(page);
@@ -106,7 +106,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await page.setViewportSize(viewport);
-      await page.goto("/writing/fixture");
+      await page.goto("/fixture");
       await page.evaluate(() => document.fonts.ready);
 
       const { pageScrollWidth, innerWidth, internallyScrolling } = await readFixture(page);
@@ -131,7 +131,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await page.setViewportSize(viewport);
-      await page.goto("/writing/fixture");
+      await page.goto("/fixture");
       await page.evaluate(() => document.fonts.ready);
 
       const { h2, h3 } = await readFixture(page);
@@ -158,7 +158,7 @@ const WIDE_FIGURE_WIDTHS = [375, 1280, 1440, 1920];
 test("<Figure wide> stays inside the viewport at every width and still breaks the reading measure on desktop", async ({
   page,
 }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 
   const figure = page.locator(".prose-site figure[data-wide]");

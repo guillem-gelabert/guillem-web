@@ -1,7 +1,8 @@
-<!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
 **Guillem Web**
+
+Created 2026-05-04.
 
 A personal brand website for Guillem, a developer targeting roles in data journalism, data visualization, creative development, and adjacent studio work. It is not a generic portfolio site: the site itself needs to communicate visual taste, technical craft, and curiosity before a visitor reads much copy.
 
@@ -16,53 +17,35 @@ The initial release is intentionally ultra-minimal. It will ship as a single-pag
 - **MVP scope**: Hero plus GitHub link only — the narrowness is intentional to force clarity and strong execution.
 - **Hosting**: Railway — deployment target is already chosen.
 - **Positioning**: Must feel like Guillem before any text is read — this constrains visual and interaction decisions more than conventional portfolio norms.
-<!-- GSD:project-end -->
 
-<!-- GSD:stack-start source:STACK.md -->
 ## Technology Stack
 
 Technology stack not yet documented. Will populate after codebase mapping or first phase.
-<!-- GSD:stack-end -->
 
-<!-- GSD:conventions-start source:CONVENTIONS.md -->
 ## Conventions
 
-Conventions not yet established. Will populate as patterns emerge during development.
-<!-- GSD:conventions-end -->
+### Working agreements
 
-<!-- GSD:architecture-start source:ARCHITECTURE.md -->
+- Get the core behavior working before polishing it.
+- Update `_pm/kanban.md` when completing tasks.
+
+### Articles
+
+- Internally, each homepage entry is an **article**. An article can be a **project** or a **post**. The homepage grid of articles is the **article list**. Its visible filter labels are **All**, **Projects**, and **Posts**.
+- Every article must have a thumbnail image, a title, 100–310 characters of card body copy, and at least two distinct tags.
+- Guillem must explicitly set the design direction for every new article. Record his direction with the article before implementation. If he has yet to choose a direction, ask him before building or publishing the article. Use a shared or existing design only when he explicitly chooses it for that article.
+
+### Test gate
+
+Run `npm run test:all` before committing or deploying changes to content, routing, or draft handling. It runs unit tests, a clean production build, assertions against the generated HTML, and Playwright in that order. Playwright alone runs against the dev server, where drafts are visible. The production HTML checks in `tests/build/prerender.test.ts` verify what the deployed build excludes.
+
 ## Architecture
 
 Architecture not yet mapped. Follow existing patterns found in the codebase.
-<!-- GSD:architecture-end -->
 
-<!-- GSD:skills-start source:skills/ -->
 ## Project Skills
 
 No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, or `.codex/skills/` with a `SKILL.md` index file.
-<!-- GSD:skills-end -->
-
-<!-- GSD:workflow-start source:GSD defaults -->
-## GSD Workflow Enforcement
-
-Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
-
-Use these entry points:
-- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
-- `/gsd-debug` for investigation and bug fixing
-- `/gsd-execute-phase` for planned phase work
-
-Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
-<!-- GSD:workflow-end -->
-
-
-
-<!-- GSD:profile-start -->
-## Developer Profile
-
-> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
-> This section is managed by `generate-claude-profile` -- do not edit manually.
-<!-- GSD:profile-end -->
 
 <!-- BEGIN:nextjs-agent-rules -->
 

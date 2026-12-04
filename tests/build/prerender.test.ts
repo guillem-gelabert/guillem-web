@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { POSITIONING_PLACEHOLDER, WORK } from "../../lib/work.ts";
 import { NOTES } from "../../lib/notes.ts";
-import { notFoundPath, postPath } from "../../lib/locales.ts";
+import { postPath } from "../../lib/locales.ts";
 // EMAIL is imported rather than retyped so raw-HTML assertions cannot drift
 // from the address rendered by the reusable obfuscated link.
 import { EMAIL } from "../../lib/contact.ts";
@@ -129,9 +129,9 @@ function getRoutes(): Promise<Map<string, string>> {
 // output. That expectation is asserted positively by the I18N-01 test at
 // the end of this file, not by exclusion here.
 // Had Plan 04 instead taken the draft: true escape hatch, this file's own
-// forked history would have required adding "texte/die-darstellung-aendert-sich"
+// forked history would have required adding "die-darstellung-aendert-sich"
 // and its title to these two arrays instead.
-const DRAFT_ROUTE_KEYS = ["writing/fixture", "texte/musterseite", "texte/nur-auf-deutsch"];
+const DRAFT_ROUTE_KEYS = ["fixture", "musterseite", "nur-auf-deutsch"];
 const DRAFT_TITLES = [
   "A Working Fixture for the Prose Contract",
   "Eine Musterseite für die Textvorlage",
@@ -156,18 +156,19 @@ test("no draft route was prerendered and no draft title appears anywhere in the 
   }
 });
 
-test("per-route language: html lang=en on writing, html lang=de on texte, no locale prefix in either route key", async () => {
+test("root-level articles retain their document languages", async () => {
   const routes = await getRoutes();
-  const writing = routes.get("writing/the-chart-therefore-changes")!;
-  const texte = routes.get("texte/die-darstellung-aendert-sich")!;
+  const writing = routes.get("the-chart-therefore-changes")!;
+  const texte = routes.get("die-darstellung-aendert-sich")!;
 
   assert.ok(writing.includes('html lang="en"'));
   assert.ok(texte.includes('html lang="de"'));
+  assert.ok(routes.get("el-pitjor-negoci-del-mon")?.includes('html lang="ca"'));
 
   // The I18N Contract is explicit: no locale prefix, anywhere. A prefixed
   // key here would mean the route-group split leaked into the URL shape.
-  assert.equal(routes.has("de/texte/die-darstellung-aendert-sich"), false);
-  assert.equal(routes.has("en/writing/the-chart-therefore-changes"), false);
+  assert.equal(routes.has("de/die-darstellung-aendert-sich"), false);
+  assert.equal(routes.has("en/the-chart-therefore-changes"), false);
 });
 
 /**
@@ -201,8 +202,8 @@ test("per-route language: html lang=en on writing, html lang=de on texte, no loc
  */
 test("robots noindex survived the two-root-layout split — present on both writing and texte", async () => {
   const routes = await getRoutes();
-  const writing = routes.get("writing/the-chart-therefore-changes")!;
-  const texte = routes.get("texte/die-darstellung-aendert-sich")!;
+  const writing = routes.get("the-chart-therefore-changes")!;
+  const texte = routes.get("die-darstellung-aendert-sich")!;
 
   assert.match(writing, /name="robots"\s+content="[^"]*noindex[^"]*"/);
   assert.match(texte, /name="robots"\s+content="[^"]*noindex[^"]*"/);
@@ -226,8 +227,8 @@ function draftMarkerLine(marker: string): RegExp {
 
 test("no dev-only chrome leaked into a published post's meta line", async () => {
   const routes = await getRoutes();
-  const writing = routes.get("writing/the-chart-therefore-changes")!;
-  const texte = routes.get("texte/die-darstellung-aendert-sich")!;
+  const writing = routes.get("the-chart-therefore-changes")!;
+  const texte = routes.get("die-darstellung-aendert-sich")!;
 
   // Both posts are published (draft: false), so neither locale's marker may
   // appear on a meta line at all. Both markers are checked against both
@@ -250,8 +251,8 @@ test("no dev-only chrome leaked into a published post's meta line", async () => 
 
 test("locale metadata is emitted from Phase 2, not deferred — canonical plus an x-default alternate on both posts", async () => {
   const routes = await getRoutes();
-  const writing = routes.get("writing/the-chart-therefore-changes")!;
-  const texte = routes.get("texte/die-darstellung-aendert-sich")!;
+  const writing = routes.get("the-chart-therefore-changes")!;
+  const texte = routes.get("die-darstellung-aendert-sich")!;
 
   assert.ok(writing.includes('rel="canonical"'));
   assert.ok(texte.includes('rel="canonical"'));
@@ -299,25 +300,6 @@ test("the global 404 is one valid document with a non-empty title (CR-01/WR-01)"
     1,
     "/_not-found must carry exactly one noindex robots meta",
   );
-
-  // Extended, not duplicated (plan 06-09 Task 3): the same measured
-  // behaviour — Next injects noindex for any status >= 400, including a
-  // proxy-set one (CR-01) — makes both reserved 404 routes (plan 06-01's
-  // proxy rewrite targets) safe after the eventual FIND-02 flip with no
-  // extra code. This does NOT invert when that flip lands; see the comment
-  // block above "robots noindex survived the two-root-layout split" below.
-  for (const [locale, routeKey] of [
-    ["en", notFoundPath("en").slice(1)],
-    ["de", notFoundPath("de").slice(1)],
-  ] as const) {
-    const html = routes.get(routeKey);
-    assert.ok(html, `the reserved 404 route "${routeKey}" (${locale}) must be prerendered`);
-    assert.equal(
-      (html!.match(/name="robots"\s+content="[^"]*noindex[^"]*"/gi) ?? []).length,
-      1,
-      `the reserved 404 route "${routeKey}" (${locale}) must carry exactly one noindex robots meta`,
-    );
-  }
 });
 
 test("every prerendered route carries a title — /_not-found was the one that did not", async () => {
@@ -498,8 +480,8 @@ test("the German layout's default description reaches no shipped route (WR-06)",
   // route declares its own description, so the layout default is a fallback
   // nothing reaches. If a German route ever loses its own description this
   // fails, rather than silently serving the layout's line.
-  const texte = routes.get("texte/die-darstellung-aendert-sich");
-  assert.ok(texte, 'route "texte/die-darstellung-aendert-sich" must exist in the production build');
+  const texte = routes.get("die-darstellung-aendert-sich");
+  assert.ok(texte, 'route "die-darstellung-aendert-sich" must exist in the production build');
   const match = texte!.match(/<meta name="description" content="([^"]*)"/);
   assert.ok(match, "the German post must carry a meta description");
   assert.ok(match![1].length > 0);
@@ -560,7 +542,7 @@ test("/cv's production HTML carries its own title and its own canonical", async 
 });
 
 // The landing is the poster layout (app/(en)/page.tsx): the nameplate h1 and
-// tagline, WORK[0] as the story slot, the rest of WORK plus NOTES as pairs,
+// tagline, WORK[0] as the story slot, WORK and NOTES as filterable pairs,
 // and the backlog wedge. Contact lives on /cv only.
 function mainText(main: string): string {
   return main
@@ -599,7 +581,8 @@ test("/'s production HTML carries the nameplate, tagline, every work piece and e
     assert.equal(main.includes(retired), false, "/ must not render retired homepage content " + retired);
   }
 
-  assert.doesNotMatch(main, /<nav\b|<button\b/);
+  assert.doesNotMatch(main, /<nav\b/);
+  assert.equal((main.match(/<button\b[^>]*aria-controls="seam-pairs"/g) ?? []).length, 3);
 });
 
 test("/'s links are the story first, then only work and note destinations — no mail link, no new tabs", async () => {
@@ -620,10 +603,10 @@ test("/'s links are the story first, then only work and note destinations — no
   assert.doesNotMatch(main, /target="_blank"/);
 });
 
-test("CASE-01: /writing/the-chart-therefore-changes prerenders with its six section marks and three figures", async () => {
+test("CASE-01: /the-chart-therefore-changes prerenders with its six section marks and three figures", async () => {
   const routes = await getRoutes();
-  const post = routes.get("writing/the-chart-therefore-changes");
-  assert.ok(post, 'route "writing/the-chart-therefore-changes" must be prerendered');
+  const post = routes.get("the-chart-therefore-changes");
+  assert.ok(post, 'route "the-chart-therefore-changes" must be prerendered');
 
   for (const id of CASE_STUDY_SECTION_IDS) {
     assert.ok(post!.includes(`id="${id}"`), `the post must render an element with id="${id}"`);
@@ -636,7 +619,7 @@ test("CASE-01: /writing/the-chart-therefore-changes prerenders with its six sect
 
 test("I18N-01: the German twin also prerendered and the English post carries a matching hreflang alternate", async () => {
   const routes = await getRoutes();
-  const enPost = routes.get("writing/the-chart-therefore-changes")!;
+  const enPost = routes.get("the-chart-therefore-changes")!;
 
   // Plan 04 shipped the German case study with draft: false (the "DRAFT
   // BRANCH TAKEN" decision in 04-04-SUMMARY.md), so this test asserts the
@@ -645,8 +628,8 @@ test("I18N-01: the German twin also prerendered and the English post carries a m
   // from `routes`, and no "de" alternate on the English post's <head> —
   // both branches are correct behaviour, this asserts whichever one
   // shipped.
-  const dePost = routes.get("texte/die-darstellung-aendert-sich");
-  assert.ok(dePost, 'route "texte/die-darstellung-aendert-sich" must be prerendered');
+  const dePost = routes.get("die-darstellung-aendert-sich");
+  assert.ok(dePost, 'route "die-darstellung-aendert-sich" must be prerendered');
 
   assert.match(
     enPost,
@@ -654,7 +637,7 @@ test("I18N-01: the German twin also prerendered and the English post carries a m
     "the English post must declare a German hreflang alternate",
   );
   assert.ok(
-    enPost.includes('href="/texte/die-darstellung-aendert-sich"'),
+    enPost.includes('href="/die-darstellung-aendert-sich"'),
     "the English post's alternates must include the German twin's href",
   );
 });
@@ -733,7 +716,7 @@ test("the sitemap's post entries equal lib/content.ts's real published selection
   const expectedPostUrls = new Set<string>();
   for (const locale of LOCALES as readonly Locale[]) {
     for (const post of selectForLocale(entries, locale)) {
-      expectedPostUrls.add(new URL(postPath(locale, post.slug), SITE_URL).toString());
+      expectedPostUrls.add(new URL(postPath(post.slug), SITE_URL).toString());
     }
   }
 
@@ -748,7 +731,7 @@ test("the sitemap's post entries equal lib/content.ts's real published selection
   );
 });
 
-test("the sitemap carries the two static routes, excludes /type and the removed writing indexes, and both reserved 404 routes by constant reference, and every loc resolves to the canonical host", async () => {
+test("the sitemap carries the two static routes, excludes /type and the old article paths, and every loc resolves to the canonical host", async () => {
   const xml = await readBuiltBody("sitemap.xml.body");
   const locs = sitemapLocs(xml);
 
@@ -759,19 +742,12 @@ test("the sitemap carries the two static routes, excludes /type and the removed 
     assert.ok(locs.includes(expected), `sitemap must include the static route "${expected}"`);
   }
 
-  // /type is Phase 1 D-05's deliberately non-indexed specimen — never a
-  // sitemap candidate in the first place (F8). Both reserved 404 routes
-  // (CR-01's proxy rewrite targets, plan 06-01) are real prerendered pages
-  // under the same [slug]-shaped paths a post could occupy, so they are
-  // excluded by constant reference — notFoundPath() — rather than assumed
-  // absent.
   for (const excludedUrl of [
     new URL("/type", SITE_URL).toString(),
     new URL("/writing", SITE_URL).toString(),
     new URL("/texte", SITE_URL).toString(),
     new URL("/escrits", SITE_URL).toString(),
-    new URL(notFoundPath("en"), SITE_URL).toString(),
-    new URL(notFoundPath("de"), SITE_URL).toString(),
+    new URL("/writing/what-about-whataboutisms", SITE_URL).toString(),
   ]) {
     assert.equal(locs.includes(excludedUrl), false, `sitemap must NOT include "${excludedUrl}"`);
   }
@@ -832,8 +808,8 @@ test("/'s canonical and the sitemap's site-root loc are the exact same spelling 
 const OG_TARGET_ROUTES: readonly { key: string; locale: "en" | "de"; hasOwnOgImage: boolean }[] = [
   { key: "", locale: "en", hasOwnOgImage: true },
   { key: "cv", locale: "en", hasOwnOgImage: false },
-  { key: "writing/the-chart-therefore-changes", locale: "en", hasOwnOgImage: true },
-  { key: "texte/die-darstellung-aendert-sich", locale: "de", hasOwnOgImage: true },
+  { key: "the-chart-therefore-changes", locale: "en", hasOwnOgImage: true },
+  { key: "die-darstellung-aendert-sich", locale: "de", hasOwnOgImage: true },
 ] as const;
 
 test("every one of the four discoverability routes carries og:title/description/url/type/site_name/locale, on the canonical host, with the right locale", async () => {
@@ -937,8 +913,8 @@ test("og:image is parsed from the meta tag (never hardcoded) and resolves to a r
     routes.get(key)!.match(/<meta property="og:image" content="([^"]*)"/)![1];
 
   for (const [key, slug] of [
-    ["writing/the-chart-therefore-changes", "the-chart-therefore-changes"],
-    ["texte/die-darstellung-aendert-sich", "die-darstellung-aendert-sich"],
+    ["the-chart-therefore-changes", "the-chart-therefore-changes"],
+    ["die-darstellung-aendert-sich", "die-darstellung-aendert-sich"],
   ] as const) {
     const committed = path.join(process.cwd(), "public", "og", `${slug}.png`);
     assert.ok(existsSync(committed), `public/og/${slug}.png must be committed for this post`);
@@ -950,7 +926,7 @@ test("og:image is parsed from the meta tag (never hardcoded) and resolves to a r
   }
 
   assert.notEqual(
-    ogImageOf("writing/the-chart-therefore-changes"),
+    ogImageOf("the-chart-therefore-changes"),
     ogImageOf(""),
     "the English post's og:image must differ from /'s",
   );
@@ -1001,7 +977,7 @@ test("every one of the four discoverability routes carries a non-empty title, no
 test("posts still emit hreflang alternates including x-default; /, /cv and /type deliberately emit none (English-only in v1)", async () => {
   const routes = await getRoutes();
 
-  for (const key of ["writing/the-chart-therefore-changes", "texte/die-darstellung-aendert-sich"]) {
+  for (const key of ["the-chart-therefore-changes", "die-darstellung-aendert-sich"]) {
     const html = routes.get(key)!;
     assert.match(html, /hrefLang="x-default"/i, `route "${key}" must emit an x-default alternate`);
   }

@@ -79,7 +79,7 @@ async function readTypography(page: import("@playwright/test").Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 });
 

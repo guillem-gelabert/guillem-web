@@ -14,11 +14,11 @@ import { expect, test } from "@playwright/test";
 // page.emulateMedia({ reducedMotion: 'reduce' }) isn't needed here — this
 // spec measures static markup, not motion — recorded for consistency.
 
-test("/writing/fixture serves html lang=en; /texte/musterseite and /texte/nur-auf-deutsch serve html lang=de", async ({
+test("/fixture serves html lang=en; /musterseite and /nur-auf-deutsch serve html lang=de", async ({
   page,
 }) => {
-  const englishPaths = ["/writing/fixture"];
-  const germanPaths = ["/texte/musterseite", "/texte/nur-auf-deutsch"];
+  const englishPaths = ["/fixture"];
+  const germanPaths = ["/musterseite", "/nur-auf-deutsch"];
 
   for (const path of englishPaths) {
     await page.goto(path);
@@ -38,12 +38,12 @@ test("/writing/fixture serves html lang=en; /texte/musterseite and /texte/nur-au
 test("the switcher's present branch crosses from English to German and back", async ({
   page,
 }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 
   const toDe = page.getByRole("link", { name: "Auf Deutsch lesen" });
   await expect(toDe).toHaveAttribute("hreflang", "de");
-  await expect(toDe).toHaveAttribute("href", "/texte/musterseite");
+  await expect(toDe).toHaveAttribute("href", "/musterseite");
 
   // Cross-locale navigation between two root layouts is a genuine full page
   // load, not a client transition — and in dev mode Turbopack compiles a
@@ -52,15 +52,15 @@ test("the switcher's present branch crosses from English to German and back", as
   // default 5s) accommodates that first-compile latency honestly rather
   // than papering over it with a retry.
   await toDe.click();
-  await page.waitForURL(/\/texte\/musterseite$/, { timeout: 15000 });
+  await page.waitForURL(/\/musterseite$/, { timeout: 15000 });
   expect(await page.evaluate(() => document.documentElement.lang)).toBe("de");
 
   const toEn = page.getByRole("link", { name: "Read in English" });
   await expect(toEn).toHaveAttribute("hreflang", "en");
-  await expect(toEn).toHaveAttribute("href", "/writing/fixture");
+  await expect(toEn).toHaveAttribute("href", "/fixture");
 
   await toEn.click();
-  await page.waitForURL(/\/writing\/fixture$/, { timeout: 15000 });
+  await page.waitForURL(/\/fixture$/, { timeout: 15000 });
   expect(await page.evaluate(() => document.documentElement.lang)).toBe("en");
 });
 
@@ -69,7 +69,7 @@ test("the switcher's present branch crosses from English to German and back", as
 test("the switcher's absent branch — no translation, no switch, no aria-disabled anywhere", async ({
   page,
 }) => {
-  await page.goto("/texte/nur-auf-deutsch");
+  await page.goto("/nur-auf-deutsch");
   await page.evaluate(() => document.fonts.ready);
 
   await expect(page.getByText("Auf Deutsch lesen")).toHaveCount(0);
@@ -80,7 +80,7 @@ test("the switcher's absent branch — no translation, no switch, no aria-disabl
 test("hreflang alternates plus x-default and a canonical are emitted on a translated page", async ({
   page,
 }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
 
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
   await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveCount(1);
@@ -91,7 +91,7 @@ test("hreflang alternates plus x-default and a canonical are emitted on a transl
 test("an untranslated page still emits a resolvable de alternate and x-default, with no en alternate", async ({
   page,
 }) => {
-  await page.goto("/texte/nur-auf-deutsch");
+  await page.goto("/nur-auf-deutsch");
 
   await expect(page.locator('link[rel="alternate"][hreflang="de"]')).toHaveCount(1);
   await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
@@ -99,7 +99,7 @@ test("an untranslated page still emits a resolvable de alternate and x-default, 
 });
 
 test("localised dates render the correct shape, text and datetime together", async ({ page }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 
   const enTime = page.locator("time").first();
@@ -110,7 +110,7 @@ test("localised dates render the correct shape, text and datetime together", asy
   expect(en.datetime).toBe("2026-08-30");
   expect(en.text).toBe("30 August 2026");
 
-  await page.goto("/texte/musterseite");
+  await page.goto("/musterseite");
   await page.evaluate(() => document.fonts.ready);
 
   const deTime = page.locator("time").first();
@@ -125,11 +125,11 @@ test("localised dates render the correct shape, text and datetime together", asy
 test("robots noindex survives the root-layout split — present on both a /writing/* and a /texte/* page", async ({
   page,
 }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   const enRobots = await page.locator('meta[name="robots"]').getAttribute("content");
   expect(enRobots).toContain("noindex");
 
-  await page.goto("/texte/musterseite");
+  await page.goto("/musterseite");
   const deRobots = await page.locator('meta[name="robots"]').getAttribute("content");
   expect(deRobots).toContain("noindex");
 });
@@ -137,7 +137,7 @@ test("robots noindex survives the root-layout split — present on both a /writi
 test(".md format facts on the German route: literal braces survive, raw HTML is dropped, Shiki still highlights", async ({
   page,
 }) => {
-  await page.goto("/texte/nur-auf-deutsch");
+  await page.goto("/nur-auf-deutsch");
   await page.evaluate(() => document.fonts.ready);
 
   // A bare `{` in running prose would be parsed as an MDX expression in

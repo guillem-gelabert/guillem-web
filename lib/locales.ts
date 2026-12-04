@@ -1,42 +1,11 @@
-import type { Locale, PostEntry } from "./content";
+import { LOCALES, type Locale, type PostEntry } from "./content.ts";
 
-export const PATH_TOKEN: Record<Locale, string> = {
-  en: "writing",
-  de: "texte",
-  ca: "escrits",
-};
-
-/**
- * CR-01. The proxy's fixed rewrite target per locale, and the sitemap's
- * exclusion list (plan 06-05) — a path constant beside PATH_TOKEN, not UI
- * copy, so it does NOT belong in the UI map below (D-1.5 forbids growing
- * Record<Locale, UiCopy>). Both callers read this same constant so the two
- * cannot drift apart.
- */
-export const NOT_FOUND_SLUG: Record<Locale, string> = {
-  en: "not-found-page",
-  de: "nicht-gefunden",
-  ca: "no-trobat",
-};
-
-export function notFoundPath(locale: Locale): string {
-  return `/${PATH_TOKEN[locale]}/${NOT_FOUND_SLUG[locale]}`;
+export function postPath(slug: string): string {
+  return `/${slug}`;
 }
-
-export function postPath(locale: Locale, slug: string): string {
-  return `/${PATH_TOKEN[locale]}/${slug}`;
-}
-
-/** Every locale, in PATH_TOKEN's declaration order (en, de, ca). */
-export const ALL_LOCALES = Object.keys(PATH_TOKEN) as Locale[];
 
 export function otherLocales(locale: Locale): Locale[] {
-  return ALL_LOCALES.filter((other) => other !== locale);
-}
-
-/** The locale whose posts live under /<segment>, if any. */
-export function localeForSegment(segment: string | undefined): Locale | null {
-  return ALL_LOCALES.find((locale) => PATH_TOKEN[locale] === segment) ?? null;
+  return LOCALES.filter((other) => other !== locale);
 }
 
 /**
@@ -47,9 +16,9 @@ export function localeForSegment(segment: string | undefined): Locale | null {
 export function postAlternates(entry: PostEntry, twins: PostEntry[]): Record<string, string> {
   const languages: Record<string, string> = {};
   for (const post of [entry, ...twins]) {
-    languages[post.frontmatter.lang] = postPath(post.frontmatter.lang, post.slug);
+    languages[post.frontmatter.lang] = postPath(post.slug);
   }
-  languages["x-default"] = languages.en ?? postPath(entry.frontmatter.lang, entry.slug);
+  languages["x-default"] = languages.en ?? postPath(entry.slug);
   return languages;
 }
 
@@ -57,7 +26,7 @@ export function postAlternates(entry: PostEntry, twins: PostEntry[]): Record<str
 export function translationLinks(twins: PostEntry[]): { locale: Locale; href: string }[] {
   return twins.map((twin) => ({
     locale: twin.frontmatter.lang,
-    href: postPath(twin.frontmatter.lang, twin.slug),
+    href: postPath(twin.slug),
   }));
 }
 

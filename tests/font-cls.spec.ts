@@ -11,13 +11,13 @@ import { expect, test } from "@playwright/test";
 // clearly-above-zero cumulative total on this two-element page would
 // indicate a real font-load shift, not measurement noise.
 //
-// Parameterised over ["/", "/writing/fixture"] rather than duplicated: this
+// Parameterised over ["/", "/fixture"] rather than duplicated: this
 // phase adds a second body-face file (the italic, `style: ['normal',
-// 'italic']`) and IBM Plex Mono to /writing/fixture, a route that also
+// 'italic']`) and IBM Plex Mono to /fixture, a route that also
 // renders a fixture full of `pre` blocks — RESEARCH Assumption A5 names this
 // the phase's most plausible silent regression against BUILD-06, so the
 // home-page case alone is no longer sufficient coverage.
-const ROUTES = ["/", "/writing/fixture"];
+const ROUTES = ["/", "/fixture"];
 
 for (const route of ROUTES) {
   test(`${route} has near-zero cumulative layout shift across the font-load window`, async ({

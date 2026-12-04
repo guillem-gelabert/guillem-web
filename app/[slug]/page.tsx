@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findBySlug, loadPostModule, publishedFor, shadesOf, translationsOf } from "@/lib/content";
+import { allPosts, isVisible, loadPostModule, shadesOf, translationsOf } from "@/lib/content";
 import { postAlternates, postPath, translationLinks, UI } from "@/lib/locales";
 import { Prose } from "@/components/prose";
 import { PostTitle } from "@/components/post-title";
@@ -9,23 +9,15 @@ import { PostMeta } from "@/components/post-meta";
 import { PostPalette } from "@/components/post-palette";
 import { GameboyScreen } from "@/components/gameboy-screen";
 import { PinkPaperArticle } from "@/components/pink-paper";
+import { RedditPost } from "@/components/reddit-post";
 import { ASIDES, isAsideKey } from "@/lib/asides";
 import { postOpenGraph } from "@/lib/metadata";
+import { articleForSlug } from "./article";
 
-// This route carries no client directive. Phase 1 marked whole pages as
-// Client Components to reach the scroll-trail hook; doing that here would
-// drag the compiled MDX module, its component imports and every Shiki token
-// span into the client bundle and break `fs`. SmearTitle is the one client
-// leaf that carries the trail instead.
-
-// Stays true rather than false: with two root layouts there is no global
-// not-found, and a routing-layer 404 would bypass this segment's localised
-// not-found.tsx entirely. This plus an explicit notFound() call below is
-// unambiguous either way.
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return (await publishedFor("de")).map(({ slug }) => ({ slug }));
+  return (await allPosts()).filter(isVisible).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -34,14 +26,14 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const entry = findBySlug(await publishedFor("de"), slug);
+  const entry = await articleForSlug(slug);
   if (!entry) return {};
 
   return {
     title: entry.frontmatter.title,
     description: entry.frontmatter.standfirst,
     alternates: {
-      canonical: postPath("de", entry.slug),
+      canonical: postPath(entry.slug),
       languages: postAlternates(entry, await translationsOf(entry)),
     },
     // postOpenGraph, not routeOpenGraph: this is the one segment with a
@@ -51,7 +43,7 @@ export async function generateMetadata({
     // replace the post's committed card with it — which is exactly what
     // shipped between 2026-09-01's og:image fix and this one. See
     // lib/metadata.ts's postOpenGraph comment for the full account.
-    openGraph: postOpenGraph("de", postPath("de", entry.slug), entry.slug),
+    openGraph: postOpenGraph(entry.frontmatter.lang, postPath(entry.slug), entry.slug),
   };
 }
 
@@ -67,28 +59,55 @@ function Screen({
   return shades ? <GameboyScreen shades={shades}>{children}</GameboyScreen> : <>{children}</>;
 }
 
-export default async function WritingPost({
+export default async function ArticlePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
 
-  // SECURITY (ASVS V4): the allowlist runs before the dynamic import. Never
-  // reorder — findBySlug against publishedFor("de") must resolve, and
-  // notFound() must throw, before loadPostModule ever touches the slug.
-  const entry = findBySlug(await publishedFor("de"), slug);
+  const entry = await articleForSlug(slug);
   if (!entry) notFound();
 
-  const { default: Post } = await loadPostModule(slug);
+  const { lang: locale } = entry.frontmatter;
+  const { default: Post } = await loadPostModule(entry.slug);
+
+  if (entry.frontmatter.theme === "figure-only") {
+    return (
+      <main className="mx-auto w-full max-w-page px-lg py-3xl" aria-label={entry.frontmatter.title}>
+        <Post />
+      </main>
+    );
+  }
+
   const twins = await translationsOf(entry);
+
+  if (entry.frontmatter.theme === "reddit") {
+    return (
+      <RedditPost
+        title={entry.frontmatter.title}
+        pathname={postPath(entry.slug)}
+        votePathname={entry.slug === "what-about-whataboutisms" ? "/writing/what-about-whataboutisms" : undefined}
+        meta={
+          <PostMeta
+            locale={locale}
+            date={entry.frontmatter.date}
+            translations={translationLinks(twins)}
+            draft={entry.frontmatter.draft}
+          />
+        }
+      >
+        <Post />
+      </RedditPost>
+    );
+  }
 
   if (entry.frontmatter.theme === "pink-paper") {
     return (
       <PinkPaperArticle
-        locale="de"
-        backLabel={UI.de.homeLink}
-        backHrefLang="en"
+        locale={locale}
+        backLabel={UI[locale].homeLink}
+        backHrefLang={locale === "en" ? undefined : "en"}
         kicker={entry.frontmatter.kicker}
         lead={
           entry.frontmatter.leadImage
@@ -104,14 +123,14 @@ export default async function WritingPost({
         standfirst={entry.frontmatter.hideStandfirst ? undefined : entry.frontmatter.standfirst}
         meta={
           <PostMeta
-            locale="de"
+            locale={locale}
             date={entry.frontmatter.date}
             translations={translationLinks(twins)}
             draft={entry.frontmatter.draft}
           />
         }
         date={entry.frontmatter.date}
-        aside={isAsideKey(entry.frontmatter.aside) ? ASIDES[entry.frontmatter.aside].de : undefined}
+        aside={isAsideKey(entry.frontmatter.aside) ? ASIDES[entry.frontmatter.aside][locale] : undefined}
         post={Post}
       />
     );
@@ -126,8 +145,13 @@ export default async function WritingPost({
       <PostPalette frontmatter={entry.frontmatter} />
       <Screen shades={gameboy}>
       <header className="flex flex-col gap-2xl">
-        <Link href="/" hrefLang="en" className="text-label link-quiet inline-block py-xs">
-          {UI.de.homeLink}
+        {/* Amendment A3: conformance with Phase 2's own Color section,
+            which already reserves the accent for link focus on any
+            link. inline-block py-xs is not decoration — this Label-role
+            link on its own line measures an 18.2px line box, under WCAG
+            2.5.8's 24px floor; the 4px block padding takes it to 26.2px. */}
+        <Link href="/" hrefLang={locale === "en" ? undefined : "en"} className="text-label link-quiet inline-block py-xs">
+          {UI[locale].homeLink}
         </Link>
         <div className="flex flex-col gap-lg">
           <PostTitle frontmatter={entry.frontmatter} />
@@ -136,7 +160,7 @@ export default async function WritingPost({
               <p className="max-w-prose text-standfirst">{entry.frontmatter.standfirst}</p>
             )}
             <PostMeta
-              locale="de"
+              locale={locale}
               date={entry.frontmatter.date}
               translations={translationLinks(twins)}
               draft={entry.frontmatter.draft}

@@ -2,11 +2,33 @@
 
 A lightweight, human-scannable task board — seeded from `.planning/ROADMAP.md`'s phase list.
 `.planning/` (STATE.md, ROADMAP.md, REQUIREMENTS.md) remains the single source of truth for
-detailed execution state; this file exists only to honour the working agreement in `CLAUDE.md`
+detailed execution state; this file exists only to honour the working agreement in `AGENTS.md`
 ("Update `_pm/kanban.md` when completing tasks") with something simple and obvious, not to
 duplicate `.planning/`'s detail. Update the three lists below when a phase or plan completes.
 
 ## Done
+
+- **Article URLs** — English, German, and Catalan articles now use their own
+  root-level slugs. The old whataboutisms URL redirects permanently, and
+  missing articles use the global 404.
+
+- **Whataboutisms article** — added card copy and tags, and inset the article
+  header below the iPhone safe area. The glyph test now allows the back
+  arrow without requiring a forward arrow.
+
+- **Article card links** — one link per article wraps the circle and square.
+  Both shapes are clickable, with the gap left inert and an accent outline
+  on keyboard focus.
+
+- **Article thumbnails** — all use a linear-light grayscale base and a
+  Floyd–Steinberg dithered reveal with four levels per RGB channel. The PAD
+  thumbnail keeps its existing crop and uses a larger reveal to match its zoom.
+
+- **Article list on phones** (2026-12-04) — landscape alternates a light circle-square
+  row and a dark square-circle row. Portrait stacks each circle above its square and
+  alternates light and dark pairs. The title, body, and tags share a flex column
+  that can grow to fit longer descriptions. The embeddings article uses the
+  supplied football radar thumbnail, with the colour version revealed on interaction.
 
 - **Embeddings article, interactive 5 as a PES 6 comparison screen** (2026-11-11) — the player
   radar compares exactly two players in the style of PES 6's Player Comparison, built from the
@@ -124,6 +146,24 @@ duplicate `.planning/`'s detail. Update the three lists below when a phase or pl
 - (none)
 
 ## Done since v1.0
+
+- **Readable article card typography** (2026-12-04) — removed copy-length font fitting, increased mobile card padding, and set mobile body text to `1.2rem`. Cards grow when the copy needs more height. Tags reverse the square's colours.
+
+- **Article copy minimum** (2026-12-04) — lowered the minimum card body length to 100 characters.
+
+- **Article list copy and tags** (2026-12-04) — added Guillem's copy and tags to the Mallorca, PAD, Hempton, and embeddings cards and removed “COMMENT” from the Hempton card title.
+
+- **Article terminology** (2026-12-04) — recorded that projects and posts are articles and the homepage grid is the article list. The filter labels remain All, Projects, and Posts.
+
+- **Homepage post order** (2026-12-04) — sorted the post cards newest first by their publication dates in both All and Posts.
+
+- **Homepage card hit areas** (2026-12-04) — limited pointer interaction to the square and circle, made the square the keyboard link and removed its arrow, centred and enlarged the mood cube thumbnail, and added a white shadow to the filter rule.
+
+- **Homepage card type caps** (2026-12-04) — capped titles at 36 px and body copy at 19 px at the default root size. Card text still shrinks to fit.
+
+- **Post thumbnails** (2026-12-04) — added the shrug emoji for “What about whataboutisms?” and Guillem's mood cube image for “How are you doing?”.
+
+- **Homepage entry requirements** (2026-12-04) — consolidated agent instructions in `AGENTS.md`, recorded Guillem's design approval rule, and added a unit test for entry thumbnails, titles, body length, and tags.
 
 - **Landing: the story replaces the case study** (2026-09-09) — the landing slot showed
   `components/landing/featured-slot.tsx`'s interim copy ("The case study is being written"), a
@@ -350,6 +390,8 @@ to break Floyd–Steinberg's lattice.
   the words stay as aria-label and title. Tests: `tests/language-flags.spec.ts`.
 
 ## Next
+
+- **Complete homepage entry metadata.** Several existing entries need longer card copy or tags. The homepage entry test lists the gaps.
 
 - **v1.0 is complete.** The next action is the user's, not an executor's: fill the five values, do
   the three copy reviews, set `PLACEHOLDER_CONTENT = false`, then follow the `FIND-02` flip

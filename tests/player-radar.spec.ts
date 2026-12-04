@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // headline ratings, and draws their PES avatars in full colour on the
 // TFT screen the page has switched to by the time it is in view.
 
-const ROUTE = "/writing/what-are-embeddings";
+const ROUTE = "/what-are-embeddings";
 
 test.describe("player radar", () => {
   test("starts on Wirtz and van Dijk, with their exact ratings", async ({ page }) => {

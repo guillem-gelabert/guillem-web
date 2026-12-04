@@ -8,7 +8,7 @@ test.describe("filesystem-driven routing", () => {
   test("a content file renders at /writing/{slug} with front-matter-driven title, standfirst and date", async ({
     page,
   }) => {
-    const response = await page.goto("/writing/fixture");
+    const response = await page.goto("/fixture");
     expect(response?.status()).toBe(200);
 
     // Three faces now load instead of two — wait for the font-load window
@@ -33,20 +33,8 @@ test.describe("filesystem-driven routing", () => {
     expect(text).toBe("30 August 2026");
   });
 
-  test("an English-locale request for a German-only slug falls through to the not-found boundary", async ({
-    page,
-  }) => {
-    // content/nur-auf-deutsch.md is lang: de and carries no English
-    // translation, so it is absent from publishedFor("en"). The allowlist
-    // must reject it at the HTTP layer, not just inside lib/content.ts's
-    // own unit tests.
-    const response = await page.goto("/writing/nur-auf-deutsch");
-    expect(response?.status()).toBe(404);
-    await expect(page.locator("h1")).toHaveText("Not found");
-  });
-
   test("the fixture's body renders an Aside and both Figures, one of them wide", async ({ page }) => {
-    await page.goto("/writing/fixture");
+    await page.goto("/fixture");
     await page.evaluate(() => document.fonts.ready);
 
     await expect(page.locator("aside")).toHaveCount(1);
@@ -57,7 +45,7 @@ test.describe("filesystem-driven routing", () => {
   test("a fenced code block's brace renders literally, proving MDX treats fences as literal code", async ({
     page,
   }) => {
-    await page.goto("/writing/fixture");
+    await page.goto("/fixture");
     await page.evaluate(() => document.fonts.ready);
 
     // The JSON block is the first <pre> in document order and is the one
@@ -77,8 +65,8 @@ test.describe("filesystem-driven routing", () => {
 // Amendment A3, extended to the post templates. There is no writing index,
 // so each post's back link goes to the site root.
 const POST_BACK_LINK_CASES = [
-  { path: "/writing/fixture", text: "← Guillem Gelabert", href: "/" },
-  { path: "/texte/musterseite", text: "← Guillem Gelabert", href: "/" },
+  { path: "/fixture", text: "← Guillem Gelabert", href: "/" },
+  { path: "/musterseite", text: "← Guillem Gelabert", href: "/" },
 ];
 
 test.describe("post template back links (A3)", () => {

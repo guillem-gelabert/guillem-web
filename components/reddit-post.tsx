@@ -8,11 +8,12 @@ import styles from "./reddit-post.module.css";
 type RedditPostProps = {
   title: string;
   pathname: string;
+  votePathname?: string;
   meta: ReactNode;
   children: ReactNode;
 };
 
-export function RedditPost({ title, pathname, meta, children }: RedditPostProps) {
+export function RedditPost({ title, pathname, votePathname = pathname, meta, children }: RedditPostProps) {
   const related = NOTES.filter((note) => note.href !== pathname);
 
   return (
@@ -30,7 +31,7 @@ export function RedditPost({ title, pathname, meta, children }: RedditPostProps)
       <main className={styles.layout}>
         <article aria-labelledby="post-title" className={styles.post}>
           <div className={styles.threadRail}>
-            <PostVote pathname={pathname} />
+            <PostVote pathname={votePathname} />
           </div>
           <header className={styles.header}>
             <div className={styles.byline}>

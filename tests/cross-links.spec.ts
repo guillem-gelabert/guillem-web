@@ -1,10 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { LOCALES } from "@/lib/content";
-import { notFoundPath } from "@/lib/locales";
 
 // Covers D-4.4 section 1 (06-CONTEXT.md:356-359) — the milestone's final
-// cross-link integrity audit, and the CR-01 reserved-404 exclusion it
-// depends on (plan 06-01). This file crawls generically rather than
+// cross-link integrity audit. This file crawls generically rather than
 // asserting route-by-route, so a link added anywhere in the future is
 // inside this audit's coverage the moment it exists rather than only once
 // someone remembers to add an assertion for it.
@@ -41,8 +38,8 @@ const ROUTES = [
   "/",
   "/cv",
   "/type",
-  "/writing/the-chart-therefore-changes",
-  "/texte/die-darstellung-aendert-sich",
+  "/the-chart-therefore-changes",
+  "/die-darstellung-aendert-sich",
 ] as const;
 
 // English-only surfaces (03-UI-SPEC.md § Localisation) — asserted to emit
@@ -51,13 +48,6 @@ const ROUTES = [
 // this set: they carry real alternates and are asserted
 // to resolve them below.
 const NO_ALTERNATE_ROUTES = new Set<string>(["/", "/cv", "/type"]);
-
-// CR-01 (plan 06-01): both reserved rewrite targets are *supposed* to
-// 404 — plan 06-01's own spec already proves that. Excluded from the
-// "every internal href resolves" universe below and asserted positively
-// 404 by name instead, referenced through the shared constant rather than
-// a literal string so the two callers cannot drift apart.
-const RESERVED_404_PATHS = LOCALES.map((locale) => notFoundPath(locale));
 
 type CrawledHref = { href: string; target: string | null };
 type CrawledAlternate = { hreflang: string; href: string };
@@ -126,7 +116,6 @@ test("every internal href across all five routes, deduplicated, resolves to a no
   for (const { route, hrefs } of crawled) {
     for (const { href } of hrefs) {
       if (classify(href) !== "internal") continue;
-      if (RESERVED_404_PATHS.includes(href)) continue; // asserted positively 404 below, not here
       const referencedFrom = byHref.get(href) ?? [];
       referencedFrom.push(route);
       byHref.set(href, referencedFrom);
@@ -257,13 +246,3 @@ test("every route's link[rel=\"alternate\"] tags resolve non-404 by pathname, wi
 // HOME-03 (the landing's four-link contents nav) was retired with the seam
 // composition: / renders no nav, and its #work/#backlog/#contact targets
 // are gone. /cv's reachability is covered by the internal-href crawl above.
-
-test("the two reserved 404 routes, excluded from the reachability universe above, are asserted positively 404 by name", async ({
-  request,
-}) => {
-  for (const locale of LOCALES) {
-    const path = notFoundPath(locale);
-    const res = await request.get(path);
-    expect(res.status(), `reserved 404 route "${path}" (${locale}) did not return 404`).toBe(404);
-  }
-});

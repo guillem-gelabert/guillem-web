@@ -17,13 +17,9 @@ const ROUTES = [
   "/",
   "/cv",
   "/type",
-  "/writing/the-chart-therefore-changes",
-  "/texte/die-darstellung-aendert-sich",
-  "/writing/does-not-exist",
-  // CR-01 (plan 06-01): every new route this phase adds goes in this list.
-  "/texte/gibt-es-nicht",
-  "/writing/not-found-page",
-  "/texte/nicht-gefunden",
+  "/the-chart-therefore-changes",
+  "/die-darstellung-aendert-sich",
+  "/does-not-exist",
   // Plan 06-05: metadata routes, not locator-tested pages, but the comment
   // above binds every new route this phase adds to this list.
   "/sitemap.xml",

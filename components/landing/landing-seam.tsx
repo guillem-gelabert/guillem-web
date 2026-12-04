@@ -134,31 +134,12 @@ export function LandingSeam({
           client, and the hook takes over at hydration anyway. */}
       <script dangerouslySetInnerHTML={{ __html: SEAM_ANGLE_SCRIPT }} />
 
-      {/* The same gradient carried on below the fold, with the rest of the
-          work on it. It used to be content-free and aria-hidden —
-          the composition continuing past the fold and nothing more. It is
-          a landmark now, named the way #story is (aria-label, no rendered
-          heading), holding every published piece after the hero as a pair
-          of a circle and a square (components/landing/more-work.tsx).
-
-          It was a mirror of the first scene; it is now the first scene's
-          ink continued. It paints nothing of its own: the ink is one raster
-          on <main> (page-ink.ts), computed about the hero's pivot all the
-          way down, so the texture runs on across the fold with no layer
-          boundary there to open. The id and class keep the old "mirrored"
-          name for the tests that key on them. */}
-      {/* aria-labelledby, not aria-label: the section has a visible heading
-          now, and naming it something else would give a screen reader
-          "More work" for a region titled PROJECTS. */}
       <section
-        aria-labelledby="seam-more-title"
+        aria-label="Work"
         className={`seam-scene seam-scene-mirrored ${styles.scene} ${styles.sceneMirrored}`}
         id="seam-scene-mirrored"
       >
         <div id="seam-more" className={`seam-more ${styles.more}`}>
-          <h2 id="seam-more-title" className={`seam-more-title ${styles.moreTitle}`}>
-            Projects
-          </h2>
           {more}
         </div>
       </section>

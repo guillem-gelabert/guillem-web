@@ -26,8 +26,8 @@ test("formatPostDate is pinned to UTC regardless of process.env.TZ", () => {
   assert.equal(formatPostDate("2026-01-01", "en"), "1 January 2026");
 });
 
-test("postPath returns the localised post segment", () => {
-  assert.equal(postPath("de", "musterseite"), "/texte/musterseite");
+test("postPath returns the root-level post path", () => {
+  assert.equal(postPath("musterseite"), "/musterseite");
 });
 
 test("otherLocales returns every other locale", () => {

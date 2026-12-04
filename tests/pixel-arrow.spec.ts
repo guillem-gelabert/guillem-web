@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // pixel per font pixel, 13 to the em, with the real "→" kept for readers.
 
 test("the latitude/longitude list draws its arrows on the font's pixel grid", async ({ page }) => {
-  await page.goto("/writing/what-are-embeddings");
+  await page.goto("/what-are-embeddings");
   const arrows = page.getByTestId("pixel-arrow");
   await expect(arrows).toHaveCount(2);
   const { height, fontSize, text } = await arrows.first().evaluate((svg) => ({

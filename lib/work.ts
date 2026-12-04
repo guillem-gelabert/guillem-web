@@ -17,6 +17,8 @@ export type WorkShotSource = {
 
 export type WorkShot = WorkShotSource & {
   alt: string; // describes what the chart shows — the piece already carries its own title
+  zoom?: number;
+  position?: string; // object-position inside the circular crop
   // An optional full-colour source revealed over a display treatment (such
   // as the dithered globe) while the visitor hovers the whole work pair.
   reveal?: WorkShotSource;
@@ -29,6 +31,7 @@ export type WorkShot = WorkShotSource & {
 export type WorkEntry = {
   title: string; // the piece's PUBLISHED headline — never a repo name (D-06)
   annotation: string; // one line: what the piece is ABOUT, never what it was built with (WORK-02, D-09)
+  card?: { body: string; tags: readonly string[] };
   href: string; // absolute URL to the live piece (D-06)
   host: string; // the destination host, rendered as the outbound marker
   shot: WorkShot | null; // null is a state, not a gap: the entry renders as a line of type
@@ -56,6 +59,13 @@ export type WorkEntry = {
   stack: readonly string[];
 };
 
+export function projectCard(entry: WorkEntry) {
+  return entry.card ?? {
+    body: entry.annotation,
+    tags: [...entry.domains, entry.contentType, ...entry.stack],
+  };
+}
+
 /**
  * A two-tuple, not WorkEntry[]: an empty work list is a build error, not a
  * UI state (D-03). There is no zero-state layout for this list because the
@@ -66,6 +76,10 @@ export const WORK: readonly [WorkEntry, WorkEntry] = [
     title: "Everyone in Mallorca Knows It",
     annotation:
       "The Balearics stopped gaining on Europe in 1993 — while tourist arrivals went on tripling.",
+    card: {
+      body: "Has tourism brought growth to the Balearic Islands? I look at the correlation between historical GDP data and tourist arrivals.",
+      tags: ["economics", "D3.js", "essay", "data-story"],
+    },
     href: "https://ib-gdp.guillem.ch/everyone-in-mallorca-agrees-on-one-thing",
     host: "ib-gdp.guillem.ch",
     domains: ["Economy"],

@@ -11,15 +11,15 @@ import { expect, test } from "@playwright/test";
 // disk. Together the two files cover both sides of the isVisible()
 // boundary; neither can prove the other's half.
 
-test("/writing/fixture responds 200 in development", async ({ page }) => {
-  const response = await page.goto("/writing/fixture");
+test("/fixture responds 200 in development", async ({ page }) => {
+  const response = await page.goto("/fixture");
   expect(response?.status()).toBe(200);
 });
 
 test("the fixture's meta line shows the Draft marker exactly once, in the Label role, not accent-coloured", async ({
   page,
 }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 
   // PostMeta renders one Label-role <p> with the date, the switch link and
@@ -44,14 +44,14 @@ test("the fixture's meta line shows the Draft marker exactly once, in the Label 
   expect(color).not.toBe("rgb(193, 39, 45)");
 });
 
-test("the German draft marker is translated — /texte/musterseite reads Entwurf, not Draft", async ({
+test("the German draft marker is translated — /musterseite reads Entwurf, not Draft", async ({
   page,
 }) => {
   // IN-02: every other key in the German block is translated; draftMarker read
   // the English "Draft". It is dev-only chrome, but it sits in the locale copy
   // table of an i18n phase and the unit test asserts only non-emptiness, so
   // nothing else in the suite would notice.
-  await page.goto("/texte/musterseite");
+  await page.goto("/musterseite");
   await page.evaluate(() => document.fonts.ready);
 
   const metaLine = page.locator("p.text-label", { hasText: "Entwurf" });

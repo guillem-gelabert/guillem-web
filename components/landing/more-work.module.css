@@ -5,6 +5,29 @@
    --pair-fill and --pair-type. This file reads those and decides nothing
    about the scene. */
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filters button {
+  min-height: 2.75rem;
+  padding-inline: 0.625em;
+  text-transform: uppercase;
+  text-shadow: 0 0 2px #fff, 0 0 4px #fff;
+  cursor: pointer;
+}
+
+.filters button:first-child {
+  padding-inline-start: 0;
+}
+
+.filters button[aria-pressed="true"] {
+  color: #ff0;
+  text-shadow: 0 0 2px #000, 0 0 4px #000;
+}
+
 .list {
   display: grid;
   grid-template-columns: var(--pair-columns);
@@ -19,18 +42,7 @@
   padding: 0;
 }
 
-/* One pair: two boxes of one side, circle first in the DOM. A ROW on a
-   desktop, tops aligned; a column-REVERSE on a phone, square over circle —
-   --pair-direction and
-   --pair-per-row come from landing-seam.module.css, which knows which
-   device this is. The side is what is left of the CELL after the gap,
-   divided by how many shapes share the row (two in a row, one in a column,
-   so a phone's shapes are the full width) — unless that passes
-   --pair-max-side (24rem, or the scene's height between its insets in a
-   short window), which wins and the pair stops short of its column's right
-   edge. The <li> is the container the cq unit reads,
-   which is what makes the side a share of the cell and not of the whole
-   list. */
+/* Measure each shape against its grid cell and cap it at --pair-max-side. */
 .pair {
   --pair-side: min(
     calc((100cqw - var(--pair-shape-gap) * (var(--pair-per-row, 2) - 1)) / var(--pair-per-row, 2)),
@@ -38,6 +50,12 @@
   );
 
   container-type: inline-size;
+  color: var(--pair-type);
+  position: relative;
+  pointer-events: none;
+}
+
+.cover {
   display: flex;
   flex-direction: var(--pair-direction, row-reverse);
   align-items: flex-start;
@@ -46,38 +64,15 @@
      column, and a row-reverse row otherwise packs its shapes to the right. */
   justify-content: flex-end;
   gap: var(--pair-shape-gap);
-  position: relative;
+  text-decoration: none;
 }
 
-/* The pair's click target (PairCover in more-work.tsx). It sits behind the
-   two shapes, and they pass the pointer through to it (pointer-events below),
-   so a click anywhere on the circle or the square follows the link while the
-   arrow keeps its own hover and focus. Sized to the shapes rather than the
-   <li>: the side is capped, so the cell can be wider than the pair, and the
-   empty part of the cell is not a link. The shapes always start at the
-   cell's top-left corner (see justify-content above and on [data-flipped]);
-   --pair-row is 1 when they sit side by side and 0 when they stack
-   (landing-seam.module.css). */
-.cover {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(var(--pair-side) * (1 + var(--pair-row, 1)) + var(--pair-shape-gap) * var(--pair-row, 1));
-  height: calc(var(--pair-side) * (2 - var(--pair-row, 1)) + var(--pair-shape-gap) * (1 - var(--pair-row, 1)));
+.cover:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 
-/* The grid is a checkerboard twice over. Even rows lay each pair square
-   first and odd rows circle first, and the pairs alternate black and white
-   by row plus column, so a row's colours shift by one against the row
-   above. Which row and column a pair is in is read off the layout by
-   pair-rows.tsx, which sets the two attributes; these rules only say what
-   they mean.
-
-   --pair-direction-flipped comes from landing-seam.module.css beside
-   --pair-direction: row for a pair side by side, column (circle over
-   square) for a stacked one. Paint order only — the DOM, and so reading
-   and focus order, is unchanged. */
-.pair[data-flipped] {
+.pair[data-flipped] > .cover {
   flex-direction: var(--pair-direction-flipped, row);
   justify-content: flex-start;
 }
@@ -91,23 +86,22 @@
   --pair-type: #000;
 }
 
-/* Hover (or keyboard focus inside the pair): the whole entry, circle and
-   square, takes its own colour, whichever tone it rests in. --pair-hover
-   and --pair-hover-type are inline on the <li> (more-work.tsx): a hue per
-   pair at the featured badge's saturation and lightness, with the better-
-   contrasting of black and white type. Not --color-accent: that is
-   reserved to focus (tests/design-budget.spec.ts).
-   After the tone rule on purpose: .pair:hover and .pair[data-tone] weigh
-   the same, so source order is what lets hover win over a white pair. */
-.pair:hover,
-.pair:focus-within {
+/* After the resting tone so the colour also wins on a light square. */
+.pair:is([data-in-view], :has(:focus-visible)) {
   --pair-fill: var(--pair-hover, #ee0000);
   --pair-type: var(--pair-hover-type, #000);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .pair:hover {
+    --pair-fill: var(--pair-hover, #ee0000);
+    --pair-type: var(--pair-hover-type, #000);
+  }
+}
+
 .circle {
   position: relative;
-  flex: 0 0 auto;
+  flex: none;
   width: var(--pair-side);
   height: var(--pair-side);
   /* The mask. A 50% radius on a square box is the circle; the picture
@@ -120,7 +114,7 @@
      at once, and on a circle with no picture it would show the change
      before .revealFill has faded in over it. */
   background: var(--pair-rest-fill, #000);
-  pointer-events: none;
+  pointer-events: initial;
 }
 
 .shot {
@@ -133,6 +127,8 @@
      cropped to the square first and then to the circle, which is why the
      asset wants to be 1:1 with nothing important in its corners. */
   object-fit: cover;
+  object-position: var(--pair-shot-position, center);
+  scale: var(--pair-shot-scale, none);
   /* Tailwind preflight ships img { max-width: 100%; height: auto }; the
      height has to be the box's, not the ratio's. */
   max-width: none;
@@ -171,9 +167,14 @@
   background: var(--pair-hover, #ee0000);
 }
 
-.pair:hover .reveal,
-.pair:focus-within .reveal {
+.pair:is([data-in-view], :has(:focus-visible)) .reveal {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pair:hover .reveal {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -182,42 +183,17 @@
   }
 }
 
-/* The square is the circle's width, and at least its height. It used to
-   pin BOTH to the computed side, with aspect-ratio restating the contract —
-   which is exactly what made the copy overflow instead of the box growing.
-   The width is still the side; the height is a minimum.
-
-   The square is its own inline-size container so the type inside can be a
-   share of IT. Two things about cq units here, both easy to get wrong:
-   on the square's OWN declarations (padding, gap) a cqw is a share of the
-   nearest ancestor container, the pair — 2.5cqw of a 1339px pair is 33px
-   — while on its children it is a share of the square's CONTENT box, the
-   side less that padding: 597px on the desktop's lone pair, so 4cqw there
-   is 24px. Of a 306px square (two columns) the same 4cqw is ~11px.
-
-   No pixel floors, by the owner's call on 2026-09-25: every size in here is
-   a share of the square, so the square is a picture of its copy that scales
-   as one piece, and the copy that fits one size fits them all. The price is
-   small type in small squares — ~8px chips at two columns. */
+/* The square starts at the circle's height and can grow to fit readable copy. */
 .square {
-  /* Positioned so it paints above .cover, which comes first in the DOM;
-     .circle already is. */
   position: relative;
-  flex: 0 0 auto;
+  flex: none;
   box-sizing: border-box;
   width: var(--pair-side);
-  /* Fixed, not a floor: the square is 1:1 at every size. It used to be a
-     min-height, because pixel-floored type could not shrink with a small
-     square and the box grew to hold it instead. With the type proportional
-     the copy scales with the box, so the ratio holds wherever the copy fits
-     at all, and the clip below is what enforces it for copy that is simply
-     too long — cut at the edge rather than stretching the square. */
-  height: var(--pair-side);
+  min-height: var(--pair-side);
   overflow: hidden;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 1cqw;
   padding: 2.5cqw;
   /* Painted, not blended. The grid crosses the seam, so the fill is one
      that holds on both grounds — see .more in landing-seam.module.css for
@@ -225,31 +201,49 @@
   background: var(--pair-fill);
   color: var(--pair-type);
   font-family: var(--font-body);
-  /* Clicks pass through to .cover; the arrow takes them back below. */
-  pointer-events: none;
+  pointer-events: initial;
 }
 
-/* The title: the site's second weight, sized against the square. 7.7cqw
-   of the 597px content box is 46px on the desktop's lone pair. */
+.copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  overflow: clip;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 .title {
+  flex: none;
   margin: 0;
-  font-size: 7.7cqw;
+  font-size: 1.375rem;
   font-weight: 530;
   line-height: 1.1;
 }
 
-/* The short description under a project or note's title. 4cqw is
-   ~24px on the desktop's lone pair. */
 .body {
   margin: 0;
-  font-size: 4cqw;
+  white-space: pre-line;
+  font-size: 1rem;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
-/* .text-label's spec at a size that follows the square: caps, tracked, the
-   regular weight — set as an outlined chip. A 1px rule in the type's own
-   colour on no fill, so the chip adds no third value to the pair's two.
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .square {
+    padding: max(1.25rem, 2.5cqw);
+  }
+
+  .body {
+    flex: 1 2 0px;
+    min-height: min-content;
+    overflow: hidden;
+    font-size: 1.2rem;
+  }
+}
+
+/* Caps and tracking from .text-label. The chips reverse the square's colours.
 
    Rectangular, and that is the point: border-radius: 0 is declared rather
    than left off, because a "pill" normally means a rounded one and this
@@ -268,43 +262,22 @@
   padding: 0.45em 0.6em;
   border: 1px solid var(--pair-type);
   border-radius: 0;
-  background: transparent;
-  color: var(--pair-type);
-  font-size: 2.8cqw;
+  background: var(--pair-type);
+  color: var(--pair-fill);
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.3;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
 }
 
-/* The square's foot: the chips from the left, the arrow in the far right
-   corner, both on the floor. margin-top: auto is what leaves the square's
-   slack between the title and this row. */
+/* Keep the chips below the space reserved for copy. */
 .foot {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
-  margin-top: auto;
-}
-
-/* The pair's only link: the arrow. Sized like the title, so it reads as
-   the square's second mark rather than a footnote. The type is a share of
-   the square, so in a small one the glyph's box drops under WCAG 2.5.8's
-   24px target; --link-reach pads it back up and the same negative margin
-   takes the padding out of the flow, so the target grows and nothing on
-   screen moves — tests/landing.spec.ts measures every link on the page.
-   Colour and the accent focus outline come from .link-quiet (globals.css). */
-.projectLink {
-  pointer-events: auto;
-  display: block;
-  flex: 0 0 auto;
-  --link-reach: max(0px, (25px - 1em) / 2);
-  margin: calc(-1 * var(--link-reach));
-  padding: var(--link-reach);
-  font-size: 7.7cqw;
-  font-weight: 400;
-  line-height: 1;
+  flex: none;
+  margin-block-start: auto;
 }
 
 /* The chips fill from the left along the floor. wrap-REVERSE makes the

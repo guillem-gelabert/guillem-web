@@ -13,13 +13,6 @@ import { LandingSeam } from "@/components/landing/landing-seam";
 // Client Components to reach the scroll-trail hook; doing that here would
 // make the metadata export below illegal. SmearTitle is the one client leaf
 // that carries the trail instead.
-//
-// It reads nothing from content/. It used to resolve the case study out of
-// the filesystem at build time to decide which half of the featured slot to
-// render; the case studies are deferred, so the slot renders lib/work.ts's
-// published pieces, which are a constant. It is async again for one read:
-// the backlog, which comes from lib/backlog-store.ts (the database when
-// there is one, lib/backlog.tsx's seed otherwise — never an error).
 
 export const metadata: Metadata = {
   // Plan 06-07: deliberately no `title` here. Under the factory's
@@ -122,9 +115,6 @@ export default async function Landing() {
           <StorySlot />
         </section>
       }
-      // Every piece after the first, then the writing, on the mirrored
-      // scene below the fold, and the backlog as the red wedge at its foot.
-      // The section names itself (aria-labelledby, in landing-seam.tsx).
       more={
         <>
           <MoreWork />

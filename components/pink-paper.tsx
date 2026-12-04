@@ -1,13 +1,13 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from "react";
 import { sourceSerif4 } from "@/app/fonts/source-serif-4";
 import { PinkPaperLede } from "@/components/pink-paper-lede";
 import { Prose } from "@/components/prose";
 import type { CostAside } from "@/lib/asides";
 import type { Locale } from "@/lib/content";
 import { formatPostDate } from "@/lib/locales";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./pink-paper.css";
 
 // Theme: pink-paper. A post set as a newspaper front page: salmon paper, a
@@ -27,6 +27,7 @@ function bylineComponents(locale: Locale, date: string): MDXComponents {
   let first = true;
   const byline = `${SITE_NAME}, ${formatPostDate(date, locale)} —`;
   return {
+    a: ArticleLink,
     p({ children, ...props }) {
       const lead = first;
       first = false;
@@ -42,6 +43,18 @@ function bylineComponents(locale: Locale, date: string): MDXComponents {
       );
     },
   };
+}
+
+function ArticleLink({ children, href, ...props }: ComponentPropsWithoutRef<"a">) {
+  const url = href && URL.canParse(href) ? new URL(href) : undefined;
+  const external = url && (url.protocol === "http:" || url.protocol === "https:") && url.origin !== SITE_URL.origin;
+
+  return (
+    <a {...props} href={href}>
+      {children}
+      {external ? <span className="pp-external-icon" aria-hidden="true">{"\u00a0"}↗</span> : null}
+    </a>
+  );
 }
 
 export function PinkPaperArticle({
@@ -96,7 +109,7 @@ export function PinkPaperArticle({
                   <img src={lead.src} alt={lead.alt} width={640} height={640} />
                   {lead.caption ? (
                     <figcaption>
-                      {lead.captionUrl ? <a href={lead.captionUrl}>{lead.caption}</a> : lead.caption}
+                      {lead.captionUrl ? <ArticleLink href={lead.captionUrl}>{lead.caption}</ArticleLink> : lead.caption}
                     </figcaption>
                   ) : null}
                 </figure>
@@ -149,9 +162,17 @@ function Mechanism({ aside, className }: { aside: CostAside; className: string }
     <section className={className}>
       {aside.stepsHeading ? <h2 className="pp-box-heading">{aside.stepsHeading}</h2> : null}
       <ol>
-        {aside.steps.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
+        {aside.steps.map((step) =>
+          typeof step === "string" ? (
+            <li key={step}>{step}</li>
+          ) : (
+            <li key={step.before}>
+              {step.before}
+              <a href={`#${step.termId}`}>{step.label}</a>
+              {step.after}
+            </li>
+          ),
+        )}
       </ol>
     </section>
   );
@@ -160,9 +181,9 @@ function Mechanism({ aside, className }: { aside: CostAside; className: string }
 function TermList({ terms }: { terms: CostAside["terms"] }) {
   return (
     <dl className="pp-terms">
-      {terms.map(({ term, text, lands }) => (
+      {terms.map(({ term, text, id, lands }) => (
         <div key={term}>
-          <dt>{term}</dt>
+          <dt id={id} tabIndex={id ? -1 : undefined}>{term}</dt>
           <dd>
             {text}
             {lands ? (

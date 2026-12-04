@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 // Boy quantiser, its stats and sliders follow the depth, the picture is an
 // eyedropper, and the cube mounts a WebGL canvas.
 
-const ROUTE = "/writing/what-are-embeddings";
+const ROUTE = "/what-are-embeddings";
 
 test.describe("colour-depth explorer", () => {
   test("shows true colour and follows the depth slider", async ({ page }) => {

@@ -137,6 +137,14 @@ body:has(.pp) {
 .pp .prose-site a:hover {
   text-decoration-color: var(--pp-link);
 }
+.pp .prose-site a[href^="#glossary-"] {
+  text-decoration-style: dotted;
+  text-underline-offset: 0.15em;
+}
+.pp-external-icon {
+  font-size: 0.8em;
+  white-space: nowrap;
+}
 .pp .prose-site ul {
   margin-block: 10px;
   line-height: 1.25;
@@ -270,9 +278,8 @@ body:has(.pp) {
 .pp-box-glossary {
   grid-column: 1 / -1;
 }
-.pp-box-glossary dt {
-  text-decoration: underline dotted;
-  text-underline-offset: 0.15em;
+.pp-box-glossary dt[id] {
+  scroll-margin-top: 20px;
 }
 
 @media (min-width: 640px) {

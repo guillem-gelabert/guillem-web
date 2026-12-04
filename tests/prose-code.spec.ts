@@ -52,7 +52,7 @@ async function readCodeBlocks(page: import("@playwright/test").Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/writing/fixture");
+  await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 });
 
@@ -161,7 +161,7 @@ test("token colouring survives while the CSP header is delivered — style-src c
   // recorded here rather than hidden, not an oversight.
   //
   // Part 1, here: the real browser-enforcement proof. This re-navigates to
-  // /writing/fixture (on top of beforeEach's navigation) specifically to
+  // /fixture (on top of beforeEach's navigation) specifically to
   // capture THIS response's headers and THIS navigation's console output,
   // and asserts the CSP header is actually being delivered — with
   // style-src 'unsafe-inline' present, and no "Refused to apply inline
@@ -176,7 +176,7 @@ test("token colouring survives while the CSP header is delivered — style-src c
   const consoleMessages: string[] = [];
   page.on("console", (msg) => consoleMessages.push(msg.text()));
 
-  const response = await page.goto("/writing/fixture");
+  const response = await page.goto("/fixture");
   await page.evaluate(() => document.fonts.ready);
 
   const csp = response?.headers()["content-security-policy"];

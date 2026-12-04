@@ -9,10 +9,12 @@
 }
 
 .topBar {
+  --top-inset: env(safe-area-inset-top, 0px);
   display: flex;
   align-items: center;
   gap: clamp(1rem, 3vw, 2.75rem);
-  min-height: 3.5rem;
+  min-height: calc(3.5rem + var(--top-inset));
+  padding-block-start: var(--top-inset);
   padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
   border-block-end: 1px solid #c9d3d7;
   background: #fff;

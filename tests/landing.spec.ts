@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { POSITIONING_PLACEHOLDER, WORK } from "../lib/work";
+import { POSITIONING_PLACEHOLDER, projectCard, WORK } from "../lib/work";
 import { NOTES } from "../lib/notes";
 import { BACKLOG } from "../lib/backlog";
+import { notesByDate } from "./landing-post-order";
 
 // The landing's content contract. Three of these tests were written for the
 // pre-seam landing — a work list plus an obfuscated email in a plain
@@ -48,26 +49,19 @@ test("the homepage renders only the requested content, in order", async ({ page 
     "NEW STORY",
     // The standfirst under the disc: the annotation, set in caps.
     WORK[0].annotation.toUpperCase(),
-    // The second scene's own title, uppercased in CSS.
+    "ALL",
     "PROJECTS",
-    // Then the mirrored scene: every piece after the first as a pair —
-    // title, its annotation, the tags (domain, content type, stack) in caps,
-    // and the arrow that is the pair's one link.
-    ...WORK.slice(1).flatMap((entry) => [
+    "POSTS",
+    ...[...WORK.slice(1), WORK[0]].flatMap((entry) => [
       entry.title,
-      entry.annotation,
-      ...entry.domains.map((field) => field.toUpperCase()),
-      entry.contentType.toUpperCase(),
-      ...entry.stack.map((tool) => tool.toUpperCase()),
-      "→",
+      projectCard(entry).body,
+      ...projectCard(entry).tags.map((tag) => tag.toUpperCase()),
     ]),
-    // Then the writing, in the same grid (lib/notes.ts): title, subtitle,
-    // and the one tag a TIL or the book review carries, in caps.
-    ...NOTES.flatMap((note) => [
+    // Then the writing, with its tags in caps.
+    ...notesByDate.flatMap((note) => [
       note.title,
-      note.subtitle,
-      ...(note.tag === null ? [] : [note.tag.toUpperCase()]),
-      "→",
+      ...note.subtitle.split("\n"),
+      ...note.tags.map((tag) => tag.toUpperCase()),
     ]),
     // Last, the backlog wedge: its heading with the count, then the names.
     // Without a database the page serves lib/backlog.tsx's seed, which is
@@ -227,22 +221,17 @@ test("the chart is the disc — wider than the copy column, inside the box", asy
   expect(measured!.column).toBeLessThan(measured!.box);
 });
 
-test("all links are keyboard focusable and meet the 24px target floor", async ({ page }) => {
-  // One link per piece: the hero's arc headline in the first scene and a
-  // pair's title in the mirrored one. The mailto link this used to count is not on the seam
-  // landing at all — /cv and the contact block own it. The pair covers
-  // (more-work.tsx, PairCover) are pointer-only and out of the tab order, so
-  // they are not counted here.
-  const links = page.locator('main a:not([tabindex="-1"])');
-  const count = WORK.length + NOTES.length;
-  await expect(links).toHaveCount(count);
+test("the hero link, filters, and card links are keyboard focusable and meet the 24px target floor", async ({ page }) => {
+  const controls = page.locator('main :is(a:not([tabindex="-1"]), button)');
+  const count = 1 + 3 + WORK.length + NOTES.length;
+  await expect(controls).toHaveCount(count);
 
   for (let index = 0; index < count; index += 1) {
     await page.keyboard.press("Tab");
-    await expect(links.nth(index)).toBeFocused();
+    await expect(controls.nth(index)).toBeFocused();
   }
 
-  const boxes = await links.evaluateAll((elements) =>
+  const boxes = await controls.evaluateAll((elements) =>
     elements.map((element) => element.getBoundingClientRect()),
   );
   for (const box of boxes) {

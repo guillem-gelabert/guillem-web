@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
 // parts". The source gate in tests/unit/case-study-content.test.ts cannot
 // see rehype-slug ids or computed styles; this can.
 //
-// This plan (04-02) ends RED by design: /writing/the-chart-therefore-changes
-// and /texte/die-darstellung-aendert-sich both 404 until Plans 03 (English)
+// This plan (04-02) ends RED by design: /the-chart-therefore-changes
+// and /die-darstellung-aendert-sich both 404 until Plans 03 (English)
 // and 04 (German) publish the MDX files this spec asserts against.
 //
 // page.emulateMedia({ reducedMotion: 'reduce' }) is called BEFORE every
@@ -81,14 +81,14 @@ async function measuredImageWidths(page: import("@playwright/test").Page) {
 
 test.describe("English case-study route (CASE-02)", () => {
   test("the route responds 200", async ({ page }) => {
-    const response = await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    const response = await visitCaseStudy(page, "/the-chart-therefore-changes");
     expect(response?.status()).toBe(200);
   });
 
   test("exactly six h2 elements inside .prose-site, with the locked rehype-slug ids in CASE-02's order", async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     const h2s = page.locator(".prose-site h2");
     await expect(h2s).toHaveCount(6);
     const ids = await h2s.evaluateAll((els) => els.map((el) => el.id));
@@ -98,7 +98,7 @@ test.describe("English case-study route (CASE-02)", () => {
   test("zero h3, h4, h5 and h6 elements inside .prose-site — the contract stops at h3 and this phase uses no h3 at all", async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     for (const tag of ["h3", "h4", "h5", "h6"]) {
       await expect(page.locator(`.prose-site ${tag}`)).toHaveCount(0);
     }
@@ -107,7 +107,7 @@ test.describe("English case-study route (CASE-02)", () => {
   test("exactly one aside, positioned after h2#methodology in document order (D-06 — receipts last, no pitch)", async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     await expect(page.locator(".prose-site aside")).toHaveCount(1);
 
     // The aside is a SIBLING of the headings, not a child of the methodology
@@ -126,7 +126,7 @@ test.describe("English case-study route (CASE-02)", () => {
   test("exactly three figure elements, exactly one figure[data-wide], and the wide one is the third (D-07)", async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     await expect(page.locator(".prose-site figure")).toHaveCount(3);
     await expect(page.locator(".prose-site figure[data-wide]")).toHaveCount(1);
     const wideFlags = await page
@@ -138,7 +138,7 @@ test.describe("English case-study route (CASE-02)", () => {
   test("exactly three img elements, each measuring 2400 naturalWidth from the loaded bitmap, each with a non-empty alt", async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     const imgs = page.locator(".prose-site img");
     await expect(imgs).toHaveCount(3);
 
@@ -156,7 +156,7 @@ test.describe("English case-study route (CASE-02)", () => {
   test('exactly one link to the live piece inside .prose-site, and no element anywhere on the page carries target="_blank" (D-20)', async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     const outboundLinks = page.locator('.prose-site a[href^="https://ib-gdp.guillem.ch"]');
     await expect(outboundLinks).toHaveCount(1);
     // "the site uses none" — checked unscoped, across the whole page, not
@@ -167,7 +167,7 @@ test.describe("English case-study route (CASE-02)", () => {
   test("the first blockquote's computed font-style is italic, and an em nested inside it resets to computed font-style normal (02-UI-SPEC Prose Contract)", async ({
     page,
   }) => {
-    await visitCaseStudy(page, "/writing/the-chart-therefore-changes");
+    await visitCaseStudy(page, "/the-chart-therefore-changes");
     const blockquote = page.locator(".prose-site blockquote").first();
     expect(await page.locator(".prose-site blockquote").count()).toBeGreaterThan(0);
 
@@ -193,7 +193,7 @@ test.describe("German case-study route (CASE-02, both draft branches)", () => {
     // German draft flag (D-17's escape hatch) — the German's PRODUCTION
     // visibility is asserted in tests/build/ instead, where drafts are
     // actually hidden.
-    const response = await visitCaseStudy(page, "/texte/die-darstellung-aendert-sich");
+    const response = await visitCaseStudy(page, "/die-darstellung-aendert-sich");
     expect(response?.status()).toBe(200);
 
     const h2s = page.locator(".prose-site h2");

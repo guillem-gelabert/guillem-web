@@ -23,7 +23,7 @@ import path from "node:path";
 // filled, both MUST read index: true. Both branches exist below on
 // purpose: an assertion that only ever checked for index: false would let
 // someone flip the flag by editing app/(en)/layout.tsx and
-// app/(de)/layout.tsx alone, with a placeholder still in place — this test
+// app/[slug]/layout.tsx alone, with a placeholder still in place — this test
 // makes "flip the flag" and "the values are real" the same commit by
 // construction.
 //
@@ -34,10 +34,9 @@ import path from "node:path";
 // ============================================================================
 
 const EN_LAYOUT_PATH = path.join(process.cwd(), "app/(en)/layout.tsx");
-const DE_LAYOUT_PATH = path.join(process.cwd(), "app/(de)/layout.tsx");
-const CA_LAYOUT_PATH = path.join(process.cwd(), "app/(ca)/layout.tsx");
+const ARTICLE_LAYOUT_PATH = path.join(process.cwd(), "app/[slug]/layout.tsx");
 const EN_LAYOUT_SRC = readFileSync(EN_LAYOUT_PATH, "utf8");
-const DE_LAYOUT_SRC = readFileSync(DE_LAYOUT_PATH, "utf8");
+const ARTICLE_LAYOUT_SRC = readFileSync(ARTICLE_LAYOUT_PATH, "utf8");
 
 const { POSITIONING_PLACEHOLDER } = await import("../../lib/work.ts");
 const { EXPERIENCE, PORTRAIT } = await import("../../lib/cv.ts");
@@ -101,8 +100,7 @@ test("G2-G6, G11, G14: robots is a BICONDITIONAL on the seven blocking values, n
 
   const layouts: readonly [string, string][] = [
     ["app/(en)/layout.tsx", EN_LAYOUT_SRC],
-    ["app/(de)/layout.tsx", DE_LAYOUT_SRC],
-    ["app/(ca)/layout.tsx", readFileSync(CA_LAYOUT_PATH, "utf8")],
+    ["app/[slug]/layout.tsx", ARTICLE_LAYOUT_SRC],
   ];
 
   for (const [name, source] of layouts) {
@@ -146,7 +144,7 @@ const FILES_DECLARING_ROBOTS = SCAN_ROOTS.flatMap((root) => walk(path.join(proce
   .filter((file) => ROBOTS_DECLARATION.test(readFileSync(file, "utf8")))
   .sort();
 
-const FLIP_TARGETS = [EN_LAYOUT_PATH, DE_LAYOUT_PATH, CA_LAYOUT_PATH].sort();
+const FLIP_TARGETS = [EN_LAYOUT_PATH, ARTICLE_LAYOUT_PATH].sort();
 
 // /type is a deliberately permanent noindex (Phase 1 D-05) — if plan
 // 06-07 has landed and given it its own robots: { index: false }
@@ -160,12 +158,12 @@ const PERMANENT_NOINDEX_PATHS = [
   "app/(en)/style-playground/page.tsx",
 ].map((file) => path.join(process.cwd(), file));
 
-test("robots: is declared in exactly the three root layouts a FIND-02 flip must edit", () => {
+test("robots: is declared in exactly the two root layouts a FIND-02 flip must edit", () => {
   const flipDeclarations = FILES_DECLARING_ROBOTS.filter((file) => FLIP_TARGETS.includes(file));
   assert.equal(
     flipDeclarations.length,
-    3,
-    `expected robots: in exactly the three root layouts, found: ${FILES_DECLARING_ROBOTS.join(", ")}`,
+    2,
+    `expected robots: in exactly the two root layouts, found: ${FILES_DECLARING_ROBOTS.join(", ")}`,
   );
   assert.deepEqual(flipDeclarations, FLIP_TARGETS);
 

@@ -1,14 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { NOTES } from "../lib/notes";
-import { WORK } from "../lib/work";
+import { projectCard, WORK } from "../lib/work";
+import { notesByDate } from "./landing-post-order";
 import { waitForInk } from "./page-ink";
 
-// The second scene. It was content-free and aria-hidden — the composition
-// continuing past the fold — and it now holds every published piece after
-// the first, each as a PAIR: a circle (the thumbnail, or a flat fill while
-// none is committed) beside a square (title, annotation, two tags). The
-// first piece stays the hero disc in the scene above; nothing is printed
-// twice.
+// The second scene holds projects and posts, each as a circle and square.
 //
 // What these pin is the structure a third entry has to keep: the scene is
 // a real landmark, one link per pair named by the title, the two tags
@@ -16,7 +12,8 @@ import { waitForInk } from "./page-ink";
 // grid's column count following the width, and the background carrying
 // on from the hero while the content reads upright.
 
-const [hero, ...more] = WORK;
+const [hero, ...otherProjects] = WORK;
+const more = [...otherProjects, hero];
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -27,10 +24,10 @@ test.beforeEach(async ({ page }) => {
 test("the whataboutisms entry opens a separate article page", async ({ page }) => {
   const title = "What about whataboutisms?";
   const link = page.getByRole("link", { name: `Read: ${title}` });
-  await expect(link).toHaveAttribute("href", "/writing/what-about-whataboutisms");
+  await expect(link).toHaveAttribute("href", "/what-about-whataboutisms");
   await expect(page.getByText("The advent of the post-truth culture", { exact: false })).toHaveCount(0);
 
-  await link.click();
+  await link.getByRole("heading", { name: title }).click();
   const post = page.getByRole("article", { name: title });
   await expect(post.getByRole("heading", { level: 1 })).toHaveText(title);
   await expect(post.getByText("Posted by u/guillem", { exact: true })).toBeVisible();
@@ -64,7 +61,7 @@ test("the whataboutisms entry opens a separate article page", async ({ page }) =
 });
 
 test("the article saves your vote", async ({ page }) => {
-  await page.goto("/writing/what-about-whataboutisms");
+  await page.goto("/what-about-whataboutisms");
   const vote = page.getByRole("group", { name: "Your vote" });
   const up = vote.getByRole("button", { name: "Upvote" });
   const down = vote.getByRole("button", { name: "Downvote" });
@@ -80,16 +77,15 @@ test("the article saves your vote", async ({ page }) => {
   await expect(down).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the mirrored scene is the 'More work' landmark and holds every piece after the first", async ({
+test("the Work section initially shows projects and posts", async ({
   page,
 }) => {
   const scene = page.locator("#seam-scene-mirrored");
   await expect(scene).toHaveCount(1);
   await expect(scene).not.toHaveAttribute("aria-hidden", "true");
-  // Named by its visible heading (aria-labelledby), not by an aria-label
-  // that said something else.
-  await expect(page.getByRole("region", { name: "Projects" })).toHaveCount(1);
-  await expect(page.locator("#seam-more-title")).toHaveText("Projects");
+  await expect(page.getByRole("region", { name: "Work", exact: true })).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Filter work" })
+    .getByRole("button", { name: /^all$/i })).toHaveAttribute("aria-pressed", "true");
 
   // Scoped to the pairs' own list: the backlog wedge under it
   // (components/landing/backlog-wedge.tsx) is in the same scene and has
@@ -100,35 +96,17 @@ test("the mirrored scene is the 'More work' landmark and holds every piece after
 
   for (const [index, entry] of more.entries()) {
     const item = items.nth(index);
-    // One announced link, the arrow, same tab. The cover behind the pair
-    // goes to the same href but is hidden from assistive technology, so the
-    // role query does not see it: see the whole-pair test below.
     const links = item.getByRole("link");
     await expect(links).toHaveCount(1);
     await expect(links).toHaveAttribute("href", entry.href);
-    await expect(links).toHaveText("→");
-    // Named for a screen reader by the piece it goes to: the glyph says
-    // nothing on its own.
     await expect(links).toHaveAttribute("aria-label", `To project: ${entry.title}`);
     await expect(links).not.toHaveAttribute("target", "_blank");
-    // The title is still printed — as a heading, not a link.
-    await expect(item.locator(".seam-pair-title")).toHaveText(entry.title);
-    const cover = item.locator("a.seam-pair-cover");
-    await expect(cover).toHaveAttribute("href", entry.href);
-    await expect(cover).toHaveAttribute("aria-hidden", "true");
-    await expect(cover).toHaveAttribute("tabindex", "-1");
-    await expect(item.locator(".seam-pair-title a")).toHaveCount(0);
+    await expect(links.locator(".seam-pair-title")).toHaveText(entry.title);
     // The short description and tags render; the longer body stays out.
     for (const paragraph of entry.body) await expect(item).not.toContainText(paragraph);
-    await expect(item.locator(".seam-pair-body")).toHaveText(entry.annotation);
-    for (const field of entry.domains) await expect(item).toContainText(field);
-    await expect(item).toContainText(entry.contentType);
-    for (const tool of entry.stack) await expect(item).toContainText(tool);
-    await expect(item.locator(".seam-pair-tags > *")).toHaveCount(
-      entry.domains.length + 1 + entry.stack.length,
-    );
-    // The domains keep their own class, though every chip is square now.
-    await expect(item.locator(".seam-pair-domain")).toHaveCount(entry.domains.length);
+    const card = projectCard(entry);
+    await expect(item.locator(".seam-pair-body")).toHaveText(card.body);
+    await expect(item.locator(".seam-pair-copy > .seam-pair-foot .seam-pair-tags > *")).toHaveText([...card.tags]);
     // The optional colour reveal is a second, decorative image over its
     // declared display shot; a null shot still renders no image at all. Every
     // circle, thumbnail or not, carries the two sphere shading maps, drawn as
@@ -139,7 +117,7 @@ test("the mirrored scene is the 'More work' landmark and holds every piece after
     await expect(item.locator("canvas.seam-pair-shade")).toHaveCount(2);
   }
 
-  for (const [index, note] of NOTES.entries()) {
+  for (const [index, note] of notesByDate.entries()) {
     const item = items.nth(more.length + index);
     await expect(item.getByRole("link", { name: `Read: ${note.title}` })).toHaveAttribute("href", note.href);
     await expect(item.locator("img")).toHaveCount(
@@ -151,8 +129,47 @@ test("the mirrored scene is the 'More work' landmark and holds every piece after
     }
     await expect(item.locator(".seam-pair-title")).toHaveText(note.title);
     await expect(item.locator(".seam-pair-body")).toHaveText(note.subtitle);
-    await expect(item.locator(".seam-pair-tags > *")).toHaveText(note.tag === null ? [] : [note.tag]);
+    await expect(item.locator(".seam-pair-copy > .seam-pair-foot .seam-pair-tags > *")).toHaveText([...note.tags]);
   }
+});
+
+test("the filters preserve project order and show posts newest first", async ({ page }) => {
+  const filters = page.getByRole("group", { name: "Filter work" });
+  const titles = page.locator("#seam-pairs .seam-pair-title");
+  const projects = filters.getByRole("button", { name: /^projects$/i });
+  await projects.click();
+  await expect(projects).toHaveAttribute("aria-pressed", "true");
+  await expect(titles).toHaveText(more.map((entry) => entry.title));
+
+  await filters.getByRole("button", { name: /^posts$/i }).click();
+  await expect(titles).toHaveText(notesByDate.map((entry) => entry.title));
+
+  await filters.getByRole("button", { name: /^all$/i }).click();
+  await expect(titles).toHaveText([...more, ...notesByDate].map((entry) => entry.title));
+});
+
+test("touch entries reveal colour only when most of the entry is visible", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 393, height: 852 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  const pair = page.locator("#seam-pairs .seam-pair").first();
+  const reveal = pair.locator(".seam-pair-reveal");
+  const expose = (fraction: number) => pair.evaluate((element, fraction) => {
+    const { top, height } = element.getBoundingClientRect();
+    window.scrollBy(0, top - window.innerHeight + height * fraction);
+  }, fraction);
+
+  await expose(0.4);
+  await expect(reveal).toHaveCSS("opacity", "0");
+  await expose(0.65);
+  await expect(reveal).toHaveCSS("opacity", "1");
+  await expose(0.4);
+  await expect(reveal).toHaveCSS("opacity", "0");
+  await context.close();
 });
 
 test("the second piece is printed once, below the fold, and not in the hero", async ({ page }) => {
@@ -165,36 +182,21 @@ test("the second piece is printed once, below the fold, and not in the hero", as
   await expect(page.locator("section#story a")).toHaveAttribute("href", hero.href);
 });
 
-test("the pair's link is the arrow, and stays colour-neutral on hover", async ({ page }) => {
+test("the card link follows the square's text colour on hover", async ({ page }) => {
   const link = page.locator(".seam-pair-link").first();
-  const rest = await link.evaluate((element) => {
+  const square = link.locator(".seam-pair-square");
+  const paint = () => link.evaluate((element) => {
     const style = getComputedStyle(element);
-    const square = getComputedStyle(element.closest(".seam-pair-square")!);
-    return { color: style.color, decoration: style.textDecorationLine, square: square.color, text: element.textContent?.trim() };
-  });
-
-  // The arrow is the affordance: the title is plain type and the box takes
-  // no clicks, so this glyph is the one thing in the pair that says it goes
-  // somewhere. No underline — under an arrow it reads as a stray rule.
-  expect(rest.text).toBe("→");
-  expect(rest.decoration).toBe("none");
-  expect(rest.color).toBe(rest.square);
-
-  await link.hover();
-  // .link eases its colour (globals.css), so wait for it to land on the
-  // square's before reading it.
-  await expect
-    .poll(() => link.evaluate((el) => getComputedStyle(el).color === getComputedStyle(el.closest(".seam-pair-square")!).color))
-    .toBe(true);
-  const hover = await link.evaluate((element) => {
-    const style = getComputedStyle(element);
-    const square = getComputedStyle(element.closest(".seam-pair-square")!);
+    const square = getComputedStyle(element.querySelector(".seam-pair-square")!);
     return { color: style.color, decoration: style.textDecorationLine, square: square.color };
   });
 
-  // The link has no hover colour of its own. Hovering it hovers the pair,
-  // which repaints the whole entry in its own hover colour
-  // (more-work.module.css), and the link just follows its square.
+  const rest = await paint();
+  expect(rest.decoration).toBe("none");
+  expect(rest.color).toBe(rest.square);
+
+  await square.hover();
+  const hover = await paint();
   expect(hover.color).toBe(hover.square);
   expect(hover.decoration).toBe("none");
 });
@@ -214,7 +216,7 @@ test("every circle fades to its hover state the same way, picture or not", async
         return `${style.transitionProperty} ${style.transitionDuration} ${style.transitionTimingFunction}`;
       }),
     );
-    await pair.hover();
+    await pair.locator(".seam-pair-square").hover();
     await expect(reveal).toHaveCSS("opacity", "1");
   }
   expect([...transitions], "one fade for every circle").toHaveLength(1);
@@ -226,7 +228,7 @@ test("every pair hovers its own hue, at the featured badge's saturation and ligh
   const fills: string[] = [];
   for (let index = 0; index < count; index += 1) {
     const pair = pairs.nth(index);
-    await pair.hover();
+    await pair.locator(".seam-pair-square").hover();
     const { fill, circle, type } = await pair.evaluate((el) => ({
       fill: getComputedStyle(el.querySelector(".seam-pair-square")!).backgroundColor,
       // A circle with no picture shows the hover colour through its fading
@@ -253,7 +255,7 @@ test("every pair hovers its own hue, at the featured badge's saturation and ligh
   expect(new Set(fills).size, fills.join(" | ")).toBe(count);
 });
 
-test("the whole pair is a click target — circle, copy and arrow — and nothing beside it", async ({ page }) => {
+test("the square and circle are linked, with no link in the gap or beside them", async ({ page }) => {
   const items = page.locator(".seam-more-list").getByRole("listitem");
   const count = await items.count();
 
@@ -263,7 +265,11 @@ test("the whole pair is a click target — circle, copy and arrow — and nothin
     // screen first. Without this every probe returns null and the test
     // passes for the wrong reason.
     await item.scrollIntoViewIfNeeded();
-    const href = await item.getByRole("link").getAttribute("href");
+    const link = item.locator(":scope > a");
+    await expect(item.locator("a")).toHaveCount(1);
+    await expect(link.locator(":scope > .seam-pair-circle")).toHaveCount(1);
+    await expect(link.locator(":scope > .seam-pair-square")).toHaveCount(1);
+    const href = await link.getAttribute("href");
 
     // What actually sits under the pointer, and where it goes.
     const probe = (x: number, y: number) =>
@@ -288,21 +294,12 @@ test("the whole pair is a click target — circle, copy and arrow — and nothin
     expect(await centre(".seam-pair-title")).toBe(href);
     expect(await centre(".seam-pair-body")).toBe(href);
     expect(await corner(".seam-pair-square")).toBe(href);
-    expect(await centre(".seam-pair-link")).toBe(href);
-    // The arrow is still the element under the pointer at its own spot, so
-    // its hover and focus styles keep working.
-    const arrow = (await item.locator(".seam-pair-link").boundingBox())!;
-    const onArrow = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)?.classList.contains("seam-pair-link") ?? false,
-      [arrow.x + arrow.width / 2, arrow.y + arrow.height / 2],
-    );
-    expect(onArrow).toBe(true);
-
-    // The cover is the shapes' size, not the cell's: a pair narrower than
-    // its column leaves the rest of the column unlinked.
     const cell = (await item.boundingBox())!;
     const square = (await item.locator(".seam-pair-square").boundingBox())!;
     const circle = (await item.locator(".seam-pair-circle").boundingBox())!;
+    const [first, second] = [square, circle].sort((a, b) => a.x - b.x);
+    const gap = (first.x + first.width + second.x) / 2;
+    expect(await probe(gap, cell.y + square.height / 2)).toBe("NOT-A-LINK");
     const right = Math.max(square.x + square.width, circle.x + circle.width);
     if (cell.x + cell.width - right > 8) {
       expect(await probe(right + 4, cell.y + 4)).not.toBe(href);
@@ -351,14 +348,9 @@ test("the globe fills its borderless circle and reveals its colour image from ei
   // The shading is on at rest, over the grey capture.
   for (const index of [0, 1]) await expect(shading.nth(index)).toHaveCSS("opacity", "1");
 
-  // Nothing overlays the circle now, but force is kept so this asserts the
-  // reveal rather than the pointer's route to it.
-  await circle.hover({ force: true });
+  await circle.hover();
   await expect(colour).toHaveCSS("opacity", "1");
-  // The square passes the pointer through to the pair's cover link, so
-  // force: this asserts the reveal under the square's position, not which
-  // element takes the event there.
-  await square.hover({ force: true });
+  await square.hover();
   await expect(colour).toHaveCSS("opacity", "1");
   await expect(dither).toHaveCSS("opacity", "1");
   // Hovering resolves to the bare colour capture. The dither does not fade:
@@ -370,7 +362,7 @@ test("the globe fills its borderless circle and reveals its colour image from ei
   expect(order[order.length - 1]).toBe("seam-pair-reveal");
 });
 
-test("each pair is a circle beside a square of the same side, on one row at 1440x900, and every other row is flipped", async ({
+test("each pair is aligned and every other row is flipped at 1440x900", async ({
   page,
 }) => {
   // One real project ships today, and a checkerboard needs rows. Stand up
@@ -411,10 +403,9 @@ test("each pair is a circle beside a square of the same side, on one row at 1440
     // The circle is a circle: a square box with a 50% radius.
     expect(Math.abs(c.width - c.height)).toBeLessThanOrEqual(1);
     await expect(circle).toHaveCSS("border-radius", "50%");
-    // The square is the circle's width and height. Content must not be able
-    // to overrule the panel's 1:1 geometry.
+    // The text panel matches the circle's width and can grow vertically.
     expect(Math.abs(s.width - c.width), `pair ${index} width`).toBeLessThanOrEqual(1);
-    expect(Math.abs(s.height - c.height), `pair ${index} height`).toBeLessThanOrEqual(1);
+    expect(s.height, `pair ${index} height`).toBeGreaterThanOrEqual(c.height - 1);
     // Side by side, tops aligned: one row.
     expect(Math.abs(s.y - c.y)).toBeLessThanOrEqual(1);
 
@@ -542,57 +533,37 @@ const COLUMNS = [
 ];
 const COUNTS = [1, 2, 3, 4, 6];
 
-// The square's type scales with the square: on the desktop's lone 663px pair
-// the body is ~24px and the title ~46px, well above the site's fixed 18px
-// roles, and on a phone's stacked pair those fixed sizes are the floor.
-test("the square's type is a fixed share of the square, at any size, and the square stays 1:1", async ({
-  page,
-}) => {
-  const read = () =>
-    page.evaluate(() => {
-      const square = document.querySelector(".seam-pair-square")!;
-      const px = (el: Element, prop: string) => parseFloat(getComputedStyle(el).getPropertyValue(prop));
-      const box = square.getBoundingClientRect();
-      return {
-        side: box.width,
-        height: box.height,
-        title: px(square.querySelector(".seam-pair-title")!, "font-size"),
-        arrow: px(square.querySelector(".seam-pair-link")!, "font-size"),
-        tag: px(square.querySelector(".seam-pair-tags > *")!, "font-size"),
-        titleWeight: getComputedStyle(square.querySelector(".seam-pair-title")!).fontWeight,
-      };
-    });
-  // One column — a lone pair's square — then a two-column grid's smaller one.
-  // No pixel floors (more-work.module.css): every size scales with the side,
-  // so the ratios hold at both. Two is written rather than read off the
-  // shipped list, which holds a single pair today.
-  const setCount = (count: string) =>
-    page.evaluate((value) => (document.querySelector("#seam-more ol") as HTMLElement).style.setProperty("--pair-count", value), count);
-  // The 24rem cap is its own test; lifted here so a lone pair is large.
-  await page.evaluate(() => (document.querySelector("#seam-more ol") as HTMLElement).style.setProperty("--pair-max-side", "100lvh"));
-  await setCount("1");
-  const large = await read();
-  await setCount("2");
-  const small = await read();
-  expect(large.side).toBeGreaterThan(600);
-  expect(small.side).toBeLessThan(400);
-  expect(large.titleWeight).toBe("530");
-  for (const size of [large, small]) {
-    expect(Math.abs(size.height - size.side)).toBeLessThanOrEqual(1);
-  }
-  const scale = small.side / large.side;
-  for (const key of ["title", "arrow", "tag"] as const) {
-    expect(small[key] / large[key], key).toBeCloseTo(scale, 1);
-  }
+test("article type stays legible when the copy grows", async ({ page }) => {
+  const square = page.locator(".seam-pair-square").first();
+  const title = square.locator(".seam-pair-title");
+  const body = square.locator(".seam-pair-body");
+  const tag = square.locator(".seam-pair-tags span").first();
+  await expect(title).toHaveCSS("font-size", "22px");
+  await expect(body).toHaveCSS("font-size", "16px");
+  await expect(tag).toHaveCSS("font-size", "12px");
+
+  const before = (await square.boundingBox())!;
+  await body.evaluate((element) => {
+    element.textContent = [element.textContent, element.textContent].join(" ");
+  });
+  await expect(title).toHaveCSS("font-size", "22px");
+  await expect(body).toHaveCSS("font-size", "16px");
+  const after = (await square.boundingBox())!;
+  expect(after.width).toBe(before.width);
+  expect(after.height).toBeGreaterThan(before.height);
 });
 
-test("on a phone the pair stands — square over circle, both the full width — and the scene grows", async ({
+test("portrait stacks a circle over its square and alternates light and dark pairs", async ({
   browser,
 }) => {
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
+  const items = page.locator("#seam-pairs > li");
+  await expect(items.nth(0)).toHaveAttribute("data-tone", "light");
+  await expect(items.nth(1)).toHaveAttribute("data-tone", "dark");
+  await expect(items.nth(1).getByRole("link")).toHaveCSS("flex-direction", "column");
   const m = await page.evaluate(() => {
     const list = document.querySelector("#seam-more ol")!.getBoundingClientRect();
     const c = document.querySelector(".seam-pair-circle")!.getBoundingClientRect();
@@ -610,13 +581,11 @@ test("on a phone the pair stands — square over circle, both the full width —
   });
   expect(Math.abs(m.c.width - m.list)).toBeLessThanOrEqual(1);
   expect(Math.abs(m.s.width - m.list)).toBeLessThanOrEqual(1);
-  expect(Math.abs(m.s.height - m.s.width)).toBeLessThanOrEqual(1);
+  expect(m.s.height).toBeGreaterThanOrEqual(m.s.width - 1);
+  await expect(page.locator(".seam-pair-square").first()).toHaveCSS("padding-left", "20px");
+  await expect(page.locator(".seam-pair-body").first()).toHaveCSS("font-size", "19.2px");
   expect(m.content.scrollHeight).toBeLessThanOrEqual(m.content.height);
-  // SQUARE on top on a phone. The DOM order is unchanged — the square is
-  // still second, so reading and focus order still meet the title and its
-  // link before the picture; only the paint order flips, via
-  // flex-direction: column-reverse (landing-seam.module.css, .more).
-  expect(m.c.y).toBeGreaterThanOrEqual(m.s.y + m.s.height);
+  expect(m.s.y).toBeGreaterThanOrEqual(m.c.bottom);
   // The scene is at least a screen and holds the whole pair.
   expect(m.scene).toBeGreaterThanOrEqual(852);
   expect(m.s.bottom).toBeLessThanOrEqual(m.sceneBottom + 1);
@@ -697,7 +666,7 @@ for (const touch of [false, true]) {
   test(`the square never overflows its own box — ${branch} branch`, async ({ browser }) => {
     const sizes = [
       [320, 700], [360, 780], [375, 812], [393, 852], [430, 932],
-      [600, 900], [768, 1024], [1024, 768], [1280, 800], [1440, 900],
+      [600, 900], [667, 375], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900],
     ] as const;
 
     for (const [width, height] of sizes) {
@@ -755,8 +724,7 @@ test("a lone pair is held to the scene's height in a short window", async ({ pag
   // 1440x440: the scene less its two insets is ~326px, under the 24rem cap.
   // The height cap binds: the circle's side is exactly that,
   // and the pair stays left-aligned, stopping short of the column's right
-  // edge rather than running under the fold. The square obeys the same cap,
-  // preserving its 1:1 geometry even when its copy needs more room.
+  // edge. The text panel may grow below the circle to fit its copy.
   await page.setViewportSize({ width: 1440, height: 440 });
   // One column, as a lone pair lays.
   await page.evaluate(() => (document.querySelector("#seam-more ol") as HTMLElement).style.setProperty("--pair-count", "1"));
@@ -791,17 +759,14 @@ test("a lone pair is held to the scene's height in a short window", async ({ pag
     };
   });
   expect(Math.abs(measured.side - measured.cap)).toBeLessThanOrEqual(1);
-  expect(Math.abs(measured.square.width - measured.square.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(measured.square.width - measured.side)).toBeLessThanOrEqual(1);
+  expect(measured.square.height).toBeGreaterThanOrEqual(measured.side - 1);
   expect(Math.abs(measured.pairLeft)).toBeLessThanOrEqual(1);
   // The pair no longer fills its column: the cap, not the width, set it.
   expect(measured.side * 2).toBeLessThan(measured.listWidth - 100);
 });
 
-// A phone on its side: the ideal column is half the box rather than 36rem,
-// so two pieces are two columns (812px of content is one 36rem column, and
-// one column there is a 400px pair in a 390px-tall scene). One piece is
-// still one column, and the height cap holds that pair to the scene.
-test("a landscape phone lays two columns for two pieces and one for one", async ({ browser }) => {
+test("landscape lays out a light circle-square row, then a dark square-circle row", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 844, height: 390 },
     hasTouch: true,
@@ -810,12 +775,19 @@ test("a landscape phone lays two columns for two pieces and one for one", async 
   const page = await context.newPage();
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  expect((await columnsFor(page, 2)).tracks).toBe(2);
-  expect((await columnsFor(page, 3)).tracks).toBe(2);
-  const one = await columnsFor(page, 1);
-  expect(one.tracks).toBe(1);
-  const boxHeight = await page.evaluate(() => document.querySelector("#seam-more")!.getBoundingClientRect().height);
-  expect(one.side).toBeLessThanOrEqual(boxHeight + 1);
+  const items = page.locator("#seam-pairs > li");
+  await expect(items.nth(0)).toHaveAttribute("data-tone", "light");
+  await expect(items.nth(1)).toHaveAttribute("data-tone", "dark");
+  const rows = await items.evaluateAll((pairs) => pairs.slice(0, 2).map((pair) => ({
+    circle: pair.querySelector(".seam-pair-circle")!.getBoundingClientRect(),
+    square: pair.querySelector(".seam-pair-square")!.getBoundingClientRect(),
+  })));
+  const [light, dark] = rows;
+  expect(light.circle.right).toBeLessThan(light.square.left);
+  expect(dark.square.right).toBeLessThan(dark.circle.left);
+  expect(light.circle.y).toBe(light.square.y);
+  expect(dark.circle.y).toBe(dark.square.y);
+  expect(dark.square.y).toBeGreaterThan(light.square.bottom);
   await context.close();
 });
 

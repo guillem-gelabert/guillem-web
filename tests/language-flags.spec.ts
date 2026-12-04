@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 // The language switch shows a flag per language (components/flag.tsx), and
 // keeps the words as the link's accessible name and tooltip.
 const CASES = [
-  { url: "/writing/the-worst-business-in-the-world", to: ["de", "ca"] },
-  { url: "/texte/das-schlechteste-geschaeft-der-welt", to: ["en", "ca"] },
+  { url: "/the-worst-business-in-the-world", to: ["de", "ca"] },
+  { url: "/das-schlechteste-geschaeft-der-welt", to: ["en", "ca"] },
 ];
 
 for (const { url, to } of CASES) {

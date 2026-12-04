@@ -5,9 +5,9 @@ import { expect, test } from "@playwright/test";
 // line in the top bar, a display-serif headline, and justified columns
 // opening with the lead photo. The standfirst still feeds the meta description.
 const POSTS = [
-  { url: "/writing/the-worst-business-in-the-world", kicker: "Artificial intelligence" },
-  { url: "/texte/das-schlechteste-geschaeft-der-welt", kicker: "Künstliche Intelligenz" },
-  { url: "/escrits/el-pitjor-negoci-del-mon", kicker: "Intel·ligència artificial" },
+  { url: "/the-worst-business-in-the-world", kicker: "Artificial intelligence" },
+  { url: "/das-schlechteste-geschaeft-der-welt", kicker: "Künstliche Intelligenz" },
+  { url: "/el-pitjor-negoci-del-mon", kicker: "Intel·ligència artificial" },
 ];
 
 for (const { url, kicker } of POSTS) {
@@ -133,10 +133,9 @@ for (const { url } of POSTS) {
     await expect(definitions).toHaveCount(1);
     await expect(definitions.locator("dt")).toHaveCount(english ? 9 : 3);
     if (english) {
-      await expect(page.locator(".pp-figure figcaption").getByRole("link")).toHaveText(
-        "John Hempton after following the DeepDream tutorial",
-      );
-      await expect(page.locator(".pp-figure figcaption").getByRole("link")).toHaveAttribute(
+      await expect(page.locator(".pp-figure figcaption").getByRole("link", {
+        name: "John Hempton after following the DeepDream tutorial",
+      })).toHaveAttribute(
         "href",
         "https://www.tensorflow.org/tutorials/generative/deepdream",
       );
@@ -147,7 +146,6 @@ for (const { url } of POSTS) {
       ]);
       await expect(glossary.getByText("Capital expenditure (CAPEX)", { exact: true })).toBeVisible();
       await expect(glossary.getByText("Marginal cost", { exact: true })).toBeVisible();
-      await expect(glossary.locator("dt").first()).toHaveCSS("text-decoration-style", "dotted");
       await expect(glossary.locator("dt").filter({ hasText: /^(Market share|Depreciation)$/ })).toHaveCount(0);
     }
     await expect(definitions.locator("strong")).toHaveCount(english ? 1 : 2);
@@ -155,6 +153,25 @@ for (const { url } of POSTS) {
     if (!english) await expect(definitions.locator("strong").last()).toContainText(/marginal|Grenzkosten/i);
   });
 }
+
+test("article terms jump to their glossary entries and external links have icons", async ({ page }) => {
+  await page.goto(POSTS[0].url);
+  const article = page.locator(".pp-lede");
+  const references = article.locator('a[href^="#glossary-"]');
+  await expect(references).toHaveCount(8);
+  for (const reference of await references.all()) {
+    await expect(reference).toHaveCSS("text-decoration-style", "dotted");
+    const href = await reference.getAttribute("href");
+    await expect(page.locator(`.pp-box-glossary dt${href}`)).toHaveCount(1);
+  }
+  const icons = article.locator('a[href^="https://"] .pp-external-icon[aria-hidden="true"]');
+  await expect(icons).toHaveCount(3);
+  await expect(references.locator(".pp-external-icon")).toHaveCount(0);
+
+  await article.getByRole("link", { name: "inference", exact: true }).click();
+  await expect(page).toHaveURL(/#glossary-inference$/);
+  await expect(page.locator("#glossary-inference")).toBeInViewport();
+});
 
 test("the English mechanism flows with the article and the glossary follows it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -182,7 +199,7 @@ test("the English post writes A.I. with points, never bare AI", async ({ page })
 });
 
 test("a post without the theme does not take the salmon paper", async ({ page }) => {
-  await page.goto("/writing/what-are-embeddings");
+  await page.goto("/what-are-embeddings");
   await expect(page.locator(".pp")).toHaveCount(0);
   await expect(page.locator("body")).not.toHaveCSS("background-color", "rgb(255, 241, 229)");
 });

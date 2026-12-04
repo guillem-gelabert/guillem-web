@@ -24,20 +24,20 @@ const nextConfig: NextConfig = {
   // build gate rather than silently regressing the 404.
   experimental: { globalNotFound: true },
 
+  async redirects() {
+    return [
+      {
+        source: "/writing/what-about-whataboutisms",
+        destination: "/what-about-whataboutisms",
+        permanent: true,
+      },
+    ];
+  },
+
   // BUILD-04: the six-header security response set (D-4.1/D-4.2), delivered
   // on every response via next.config.ts's headers() rather than a proxy.
   //
-  // `source: "/:path*"` is deliberate and load-bearing: it is the ONLY
-  // matcher that also covers `/_next/static/*`. A path-matched proxy (Next
-  // 16's `proxy.ts`, which this repo also has — created solely for CR-01's
-  // localised-404 fix) does not see static-asset requests at all, so it
-  // structurally cannot deliver these headers there. That is why headers()
-  // beats the proxy tier for BUILD-04, even though a proxy now exists.
-  // 06-CONTEXT.md's D-4.1 said "not middleware — none exists"; that premise
-  // no longer holds, but the conclusion (headers do not belong in the
-  // request-matched tier) still does. Do not "fix" this by moving the
-  // headers into proxy.ts — that would silently drop coverage on every
-  // built JS/CSS chunk.
+  // The catch-all also covers /_next/static/* so JS and CSS keep these headers.
   //
   // buildCsp() is called here, not at module scope, so `process.env.NODE_ENV`
   // is read fresh on every request rather than baked in at config-load time

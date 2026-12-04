@@ -38,7 +38,7 @@ export function FeaturedSlot({ entry }: FeaturedSlotProps) {
     <>
       <h3 className="text-heading text-heading-body">
         {/* next/link, not a bare <a>: this is internal navigation to
-            /writing/<slug>. Every other internal link in the repo uses
+            /<slug>. Every other internal link in the repo uses
             Link — both indexes, both [slug] templates, all three not-found
             boundaries, /cv, /type, LanguageSwitch and ContentsNav's
             kind: "route" branch. The only raw <a> elements left are
@@ -53,7 +53,7 @@ export function FeaturedSlot({ entry }: FeaturedSlotProps) {
             the trail provider — on the slot's only interactive
             affordance. (This heading no longer carries the trail itself:
             it is plain, the nameplate is the one element that smears.) */}
-        <Link className="link-quiet" href={postPath("en", entry.slug)}>
+        <Link className="link-quiet" href={postPath(entry.slug)}>
           {entry.frontmatter.title}
         </Link>
       </h3>
