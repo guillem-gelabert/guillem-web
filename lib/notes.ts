@@ -55,7 +55,7 @@ export const NOTES: readonly NoteEntry[] = [
     href: "/what-are-embeddings",
     tags: ["three.js", "AI", "interactive"],
     shot: {
-      src: "/work/what-are-embeddings-bw.png",
+      src: "/work/what-are-embeddings-radar-bw.png",
       width: 888,
       height: 884,
       reveal: {

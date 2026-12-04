@@ -8,6 +8,8 @@ duplicate `.planning/`'s detail. Update the three lists below when a phase or pl
 
 ## Done
 
+- **Embeddings thumbnail** — the resting and colour states use the same football radar screenshot. The grayscale asset has a new URL to bypass cached copies of the old artwork.
+
 - **Hempton credit-spread update** — added the TLDR update and CDS definition, with dotted glossary links in the article body and a simplified weekly chart with seven date ticks.
 
 - **Article URLs** — English, German, and Catalan articles now use their own
