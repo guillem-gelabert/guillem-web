@@ -137,7 +137,8 @@ body:has(.pp) {
 .pp .prose-site a:hover {
   text-decoration-color: var(--pp-link);
 }
-.pp .prose-site a[href^="#glossary-"] {
+.pp-main .prose-site a[href^="#glossary-"] {
+  text-decoration-line: underline;
   text-decoration-style: dotted;
   text-underline-offset: 0.15em;
 }
@@ -186,11 +187,34 @@ body:has(.pp) {
   gap: 24px;
   align-self: start;
 }
-.pp-box {
+.pp-box,
+.pp .prose-site > aside.pp-box {
   padding: 20px 22px 24px;
   background: #f2dfce;
   border-top: 4px solid var(--pp-headline);
   font: 400 16px/1.45 var(--pp-serif);
+}
+.pp .prose-site > aside.pp-box {
+  margin-block: 16px;
+  padding: 10px 11px 12px;
+  border-top: 0;
+  border-left: 0;
+  border-radius: 4px;
+  break-inside: avoid;
+}
+.pp .prose-site > aside.pp-box > p {
+  text-indent: 0;
+  text-align: left;
+}
+.pp-update-label {
+  display: inline-block;
+  border-radius: 3px;
+  padding: 4px 9px;
+  background: var(--pp-rule);
+  color: var(--color-paper);
+  font: 700 0.69rem/1.2 system-ui, sans-serif;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 .pp-box-heading,
 .pp .prose-site .pp-mechanism h2 {
@@ -280,6 +304,7 @@ body:has(.pp) {
 }
 .pp-box-glossary dt[id] {
   scroll-margin-top: 20px;
+  text-decoration: none;
 }
 
 @media (min-width: 640px) {

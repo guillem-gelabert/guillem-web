@@ -8,6 +8,8 @@ duplicate `.planning/`'s detail. Update the three lists below when a phase or pl
 
 ## Done
 
+- **Hempton credit-spread update** — added the TLDR update and CDS definition, with dotted glossary links in the article body and a simplified weekly chart with seven date ticks.
+
 - **Article URLs** — English, German, and Catalan articles now use their own
   root-level slugs. The old whataboutisms URL redirects permanently, and
   missing articles use the global 404.

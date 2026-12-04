@@ -8,7 +8,7 @@ export function PinkPaperLede({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const prose = lede.current?.querySelector<HTMLElement>(":scope > .prose-site");
     if (!prose) return;
-    const interruptions = Array.from(prose.querySelectorAll<HTMLElement>(":scope > .pp-figure, :scope > ul"));
+    const interruptions = Array.from(prose.querySelectorAll<HTMLElement>(":scope > .pp-figure, :scope > ul, :scope > aside.pp-box"));
     let frame = 0;
 
     const clearColumnHeight = () => {
@@ -36,7 +36,8 @@ export function PinkPaperLede({ children }: { children: ReactNode }) {
           if (paragraph?.tagName !== "P") continue;
 
           const top = paragraph.getClientRects()[0].top - prose.getBoundingClientRect().top;
-          block.style.paddingBottom = `${Math.max(0, roundToLine(top) - top)}px`;
+          const padding = parseFloat(getComputedStyle(block).paddingBottom);
+          block.style.paddingBottom = `${padding + Math.max(0, roundToLine(top) - top)}px`;
         }
       };
 

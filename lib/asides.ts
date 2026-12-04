@@ -66,6 +66,11 @@ const WORST_BUSINESS: Record<Locale, CostAside> = {
           text: "The processing power that computers use to train and run A.I. models.",
         },
         {
+          term: "Credit default swap (CDS)",
+          id: "glossary-cds",
+          text: "A contract that protects against losses if a borrower fails to pay its debt. The buyer pays a regular fee to the seller. The seller pays the buyer if the borrower fails to pay or another event named in the contract occurs. The CDS spread shows the cost of that protection.",
+        },
+        {
           term: "Hyperscaler",
           id: "glossary-hyperscaler",
           text: "A company that runs large data centres and rents computing power to customers.",

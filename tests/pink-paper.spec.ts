@@ -53,7 +53,8 @@ for (const { url, kicker } of POSTS) {
 
 for (const { width, height, columns } of [
   { width: 1440, height: 900, columns: "3" },
-  { width: 1440, height: 1200, columns: "2" },
+  { width: 1440, height: 1200, columns: "3" },
+  { width: 1440, height: 1800, columns: "2" },
   { width: 800, height: 900, columns: "2" },
   { width: 375, height: 900, columns: "auto" },
 ]) {
@@ -81,6 +82,7 @@ for (const { width, height, columns } of [
           .flatMap(p => Array.from(p.getClientRects()))
           .map(rect => rect.top - bodyRect.top),
         photo: box(".pp-figure"),
+        update: box("aside.pp-box"),
         first: box(".pp-byline"),
         last: Array.from(body.querySelectorAll("p")).at(-1)!.getBoundingClientRect(),
       };
@@ -94,7 +96,8 @@ for (const { width, height, columns } of [
     if (columns !== "auto") {
       expect(layout.align).toBe("justify");
       expect(layout.last.left).toBeGreaterThan(layout.photo.right);
-      expect(layout.body.bottom - layout.firstColumnBottom).toBeLessThanOrEqual(layout.lineHeight * 2);
+      const allowedGap = layout.update.left > layout.photo.right ? layout.update.height : layout.lineHeight * 2;
+      expect(layout.body.bottom - layout.firstColumnBottom).toBeLessThanOrEqual(allowedGap);
       expect(layout.body.height).toBeGreaterThanOrEqual(height * .9);
       for (const offset of layout.paragraphOffsets) {
         const nearestLine = Math.round(offset / layout.lineHeight) * layout.lineHeight;
@@ -131,7 +134,7 @@ for (const { url } of POSTS) {
     const glossary = page.locator(".pp-sheet > .pp-box-glossary");
     const definitions = (english ? glossary : box).locator(".pp-terms");
     await expect(definitions).toHaveCount(1);
-    await expect(definitions.locator("dt")).toHaveCount(english ? 9 : 3);
+    await expect(definitions.locator("dt")).toHaveCount(english ? 10 : 3);
     if (english) {
       await expect(page.locator(".pp-figure figcaption").getByRole("link", {
         name: "John Hempton after following the DeepDream tutorial",
@@ -158,14 +161,15 @@ test("article terms jump to their glossary entries and external links have icons
   await page.goto(POSTS[0].url);
   const article = page.locator(".pp-lede");
   const references = article.locator('a[href^="#glossary-"]');
-  await expect(references).toHaveCount(8);
+  await expect(references).toHaveCount(9);
   for (const reference of await references.all()) {
+    await expect(reference).toHaveCSS("text-decoration-line", "underline");
     await expect(reference).toHaveCSS("text-decoration-style", "dotted");
     const href = await reference.getAttribute("href");
-    await expect(page.locator(`.pp-box-glossary dt${href}`)).toHaveCount(1);
+    await expect(page.locator(`.pp-box-glossary dt${href}`)).toHaveCSS("text-decoration-line", "none");
   }
   const icons = article.locator('a[href^="https://"] .pp-external-icon[aria-hidden="true"]');
-  await expect(icons).toHaveCount(3);
+  await expect(icons).toHaveCount(4);
   await expect(references.locator(".pp-external-icon")).toHaveCount(0);
 
   await article.getByRole("link", { name: "inference", exact: true }).click();

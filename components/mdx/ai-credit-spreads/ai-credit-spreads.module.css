@@ -1,0 +1,80 @@
+:global(.prose-site) figure.figure {
+  --chart-paper: #fffaf4;
+  margin: 16px 0;
+  padding: 12px;
+  background: var(--chart-paper);
+  font-family: system-ui, sans-serif;
+  text-align: left;
+  hyphens: none;
+}
+
+.figure > .caption {
+  margin: 0 0 9px;
+  color: var(--color-ink);
+  font: 400 0.8rem/1.3 system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.caption strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+}
+
+.chart text {
+  fill: var(--pp-muted);
+}
+
+.grid {
+  stroke: var(--pp-rule-light);
+}
+
+.axis {
+  stroke: color-mix(in srgb, var(--pp-muted) 55%, var(--chart-paper));
+}
+
+.aiBasket {
+  color: #005649;
+}
+
+.benchmark {
+  color: #545454;
+}
+
+.chart path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.benchmark path {
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+  stroke-linecap: butt;
+}
+
+.chart .seriesLabel {
+  fill: currentColor;
+  stroke: var(--chart-paper);
+  stroke-width: 2.5px;
+  paint-order: stroke;
+  font-weight: 650;
+}
+
+.source {
+  display: block;
+  color: var(--pp-muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
