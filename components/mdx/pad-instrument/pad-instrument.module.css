@@ -82,6 +82,20 @@ main:has(> .instrument) {
   margin-inline-start: auto;
 }
 
+.articleIntroduction {
+  align-self: start;
+  max-width: 58ch;
+  margin-block-end: 1.5rem;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--rule);
+  font-size: 1.125rem;
+  line-height: 1.625;
+}
+
+.articleIntroduction p + p {
+  margin-block-start: 1rem;
+}
+
 .actions {
   display: flex;
   align-items: center;

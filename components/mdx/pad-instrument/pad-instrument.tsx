@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import { belleza } from "@/app/fonts/belleza";
 import { routedGothic } from "@/app/fonts/routed-gothic";
 import type { PadBands } from "../pad-cube/pad-values";
@@ -149,7 +149,7 @@ function Results({ scores: initialScores, restart, heading }: { scores: PadBands
   );
 }
 
-export function PadInstrument() {
+export function PadInstrument({ children }: { children?: ReactNode }) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const [stage, setStage] = useState<Stage>("intro");
@@ -164,7 +164,6 @@ export function PadInstrument() {
     if (focusHeading.current) {
       focusHeading.current = false;
       heading.current?.focus();
-      window.scrollTo(0, 0);
     }
   }, [stage, part]);
 
@@ -176,6 +175,7 @@ export function PadInstrument() {
 
   return (
     <article className={`${styles.instrument} ${routedGothic.variable} ${belleza.variable}`}>
+      {children}
       {stage === "intro" && (
         <div className={styles.intro}>
           <div className={styles.hero}>
